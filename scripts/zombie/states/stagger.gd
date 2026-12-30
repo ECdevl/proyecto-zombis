@@ -159,4 +159,4 @@ func _start_ragdoll_mid_stagger(dir: Vector3, stun_time: float) -> void:
 	if zombie.state_machine.state != self:
 		# Murió, se recuperó o fue empujado de nuevo: no forzar ragdoll.
 		return
-	zombie.ragdoll_component.start(false, dir, 50)
+	zombie.ragdoll_component.start(false, dir, 10)

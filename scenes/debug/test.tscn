@@ -1,65 +1,84 @@
 [gd_scene format=3 uid="uid://dpmetpkjbanja"]
 
 [ext_resource type="PackedScene" uid="uid://3gnsls7jtuxo" path="res://scenes/player.tscn" id="1_37kl0"]
-[ext_resource type="MeshLibrary" uid="uid://nhh15blf1gxy" path="res://scenes/road.tres" id="2_d7gko"]
-[ext_resource type="PackedScene" uid="uid://d2rbxj31t6vbu" path="res://scenes/environment/day_night_cycle.tscn" id="3_aylw0"]
+[ext_resource type="Resource" uid="uid://dy3nx17clcfwc" path="res://resources/weapons/firearm/desert_eagle.tres" id="4_hn7ej"]
 [ext_resource type="PackedScene" uid="uid://dftxseqmmjo35" path="res://scenes/zombies/zombie.tscn" id="4_ildbv"]
+[ext_resource type="Resource" uid="uid://vhjqrf85xijj" path="res://resources/weapons/firearm/glock-17.tres" id="5_2rjyo"]
+[ext_resource type="PackedScene" uid="uid://dnwmecb1siwnm" path="res://scenes/components/pickable_object.tscn" id="5_5cao6"]
+[ext_resource type="Resource" uid="uid://bsqn0n8uw8hv0" path="res://resources/ammo/50ae.tres" id="5_hn7ej"]
+[ext_resource type="Resource" uid="uid://c8linterna001" path="res://resources/items/linterna.tres" id="6_5cao6"]
+[ext_resource type="Resource" uid="uid://bsd6g00k3ypoh" path="res://resources/weapons/firearm/remington.tres" id="6_8dkit"]
+[ext_resource type="Resource" uid="uid://bhffwbhundwl8" path="res://resources/ammo/9mm.tres" id="7_8dkit"]
+[ext_resource type="Texture2D" uid="uid://ctv4lfbuetiwf" path="res://assets/textures/concrete_texture.jpg" id="7_mx0de"]
+[ext_resource type="Resource" uid="uid://cigqyh5hpc4ym" path="res://resources/weapons/firearm/colt_m4.tres" id="10_stcgi"]
 
 [sub_resource type="GDScript" id="GDScript_acgyg"]
 resource_name = "test"
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_vyfcd"]
-size = Vector2(150, 150)
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_5cao6"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+energy_multiplier = 0.0
 
-[sub_resource type="ConcavePolygonShape3D" id="ConcavePolygonShape3D_hn7ej"]
-data = PackedVector3Array(75, 0, 75, -75, 0, 75, 75, 0, -75, -75, 0, 75, -75, 0, -75, 75, 0, -75)
+[sub_resource type="Sky" id="Sky_mx0de"]
+sky_material = SubResource("ProceduralSkyMaterial_5cao6")
 
-[sub_resource type="BoxMesh" id="BoxMesh_vyfcd"]
-size = Vector3(22.165, 15.405, 1)
+[sub_resource type="Environment" id="Environment_2rjyo"]
+background_mode = 2
+sky = SubResource("Sky_mx0de")
+glow_enabled = true
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_r7dxx"]
-points = PackedVector3Array(11.082499, 7.7025, 0.5, 11.082499, 7.7025, -0.5, -11.0825, 7.7025, 0.5, 11.082499, -7.7025, 0.5, 11.082499, -7.7025, -0.5, -11.0825, 7.7025, -0.5, -11.0825, -7.7025, 0.5, -11.0825, -7.7025, -0.5)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hgidx"]
+albedo_texture = ExtResource("7_mx0de")
 
 [node name="test" type="Node3D" unique_id=1207918251]
 script = SubResource("GDScript_acgyg")
 
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=737482189]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+visible = false
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1046222009]
+environment = SubResource("Environment_2rjyo")
+
 [node name="player" parent="." unique_id=583847357 instance=ExtResource("1_37kl0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.209753, 0.95157623, 5.207296)
-
-[node name="floor" type="MeshInstance3D" parent="." unique_id=2099951536]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95157623, 0)
-mesh = SubResource("PlaneMesh_vyfcd")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="floor" unique_id=1952150775]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="floor/StaticBody3D" unique_id=1653678137]
-shape = SubResource("ConcavePolygonShape3D_hn7ej")
-
-[node name="GridMap" type="GridMap" parent="." unique_id=177710297]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
-mesh_library = ExtResource("2_d7gko")
-cell_size = Vector3(0.5, 0.5, 0.5)
-bake_navigation = true
-data = {
-"cells": PackedInt32Array(65472, 20, 2, 65518, 13, 0, 65531, 13, 0, 8, 13, 0, 21, 13, 0, 65492, 39, 0, 65492, 52, 0, 65492, 65, 0, 7, 84, 655362, 65497, 91, 655360, 65484, 91, 655360, 65471, 91, 655360, 65458, 91, 655360, 65445, 91, 655360, 65433, 91, 655360, 65420, 91, 655360, 65407, 91, 655360, 64, 13, 655360, 77, 13, 655360, 88, 13, 655360, 101, 13, 655360, 114, 13, 655360, 127, 13, 655360, 140, 13, 655360, 153, 13, 655360, 41, 15, 1048576, 41, 2, 1048576, 41, 65525, 1048576, 41, 65512, 1048576, 41, 65499, 1048576, 41, 65486, 1048576, 41, 65474, 1048576, 41, 65462, 1048576, 41, 65449, 1048576, 41, 65437, 1048576, 41, 65424, 1048576, 41, 65411, 1048576, 28, 65464, 1048576, 53, 65464, 1048576, 15, 65464, 1048576, 3, 65464, 1048576, 65526, 65464, 1048576, 66, 65464, 1048576, 79, 65464, 1048576, 91, 65464, 1048576, 104, 65464, 1048576, 117, 65464, 1048576, 130, 65464, 1048576, 143, 65464, 1048576, 65513, 65464, 1048576, 65500, 65464, 1048576, 65487, 65464, 1048576, 65474, 65464, 1048576, 65461, 65464, 1048576, 65448, 65464, 1048576, 65435, 65464, 1048576, 65422, 65464, 1048576, 65425, 65429, 1441795, 65410, 65446, 1441792, 65410, 65459, 1441792, 65410, 65472, 1441792, 65410, 65484, 1441792, 65410, 65497, 1441792, 65410, 65510, 1441792, 65491, 65421, 1441792, 65491, 65408, 1441792, 65491, 65395, 1441792, 65491, 65382, 1441792, 65490, 65446, 1441792, 65490, 65459, 1441792, 65490, 65472, 1441792, 65490, 65484, 1441792, 65490, 65497, 1441792, 65509, 65510, 131075, 65493, 65525, 131072, 65481, 65525, 131072, 65468, 65525, 131072, 65455, 65525, 131072, 65443, 65525, 131072, 65404, 65525, 524288)
-}
-
-[node name="DayNightCycle" parent="." unique_id=1330462759 instance=ExtResource("3_aylw0")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2, 36)
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=309304196]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -14)
-mesh = SubResource("BoxMesh_vyfcd")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="MeshInstance3D" unique_id=1215350116]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="MeshInstance3D/StaticBody3D" unique_id=1235263271]
-shape = SubResource("ConvexPolygonShape3D_r7dxx")
-
-[node name="Label3D" type="Label3D" parent="MeshInstance3D" unique_id=644432880]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.5, 1)
-pixel_size = 0.065
-text = "Disparame!"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.209753, -0.54842377, 3.207296)
 
 [node name="zombie" parent="." unique_id=495252481 instance=ExtResource("4_ildbv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 1, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, -0.5, -3.5)
+
+[node name="pickable_object" parent="." unique_id=747042647 instance=ExtResource("5_5cao6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, -1.5, 1.5)
+item_descriptor = ExtResource("4_hn7ej")
+
+[node name="pickable_object4" parent="." unique_id=452711901 instance=ExtResource("5_5cao6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.39892173, -1.5, 1.5)
+item_descriptor = ExtResource("5_2rjyo")
+
+[node name="pickable_object5" parent="." unique_id=1105762025 instance=ExtResource("5_5cao6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1010783, -1.5, 1.5)
+item_descriptor = ExtResource("6_8dkit")
+
+[node name="pickable_object6" parent="." unique_id=2045165488 instance=ExtResource("5_5cao6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6010783, -1.4990001, 1.5)
+item_descriptor = ExtResource("7_8dkit")
+
+[node name="pickable_object2" parent="." unique_id=1262730580 instance=ExtResource("5_5cao6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 1.5)
+item_descriptor = ExtResource("5_hn7ej")
+
+[node name="pickable_object3" parent="." unique_id=146861547 instance=ExtResource("5_5cao6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.5, 0, 2.5)
+item_descriptor = ExtResource("6_5cao6")
+
+[node name="pickable_object7" parent="." unique_id=1163245013 instance=ExtResource("5_5cao6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, 2.5)
+item_descriptor = ExtResource("10_stcgi")
+
+[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=435199328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2.3841858e-07, 0)
+use_collision = true
+flip_faces = true
+size = Vector3(11.5, 5, 25)
+material = SubResource("StandardMaterial3D_hgidx")

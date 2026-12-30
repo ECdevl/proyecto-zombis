@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://brg38d48dikid"]
+
+[ext_resource type="PackedScene" uid="uid://u5usm1jqa5d6" path="res://assets/models/item/linterna.glb" id="1_0ywi5"]
+[ext_resource type="Script" uid="uid://cnu1atdbku856" path="res://scripts/light_component.gd" id="2_bh8a8"]
+
+[node name="flashlight" unique_id=286266326 instance=ExtResource("1_0ywi5")]
+
+[node name="LightComponent" type="SpotLight3D" parent="linterna" parent_id_path=PackedInt32Array(50219470) index="0" unique_id=351621004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.0047403723, -0.096079245)
+script = ExtResource("2_bh8a8")

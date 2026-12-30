@@ -78,4 +78,4 @@ func exit(_next_state_path: String) -> void:
 
 func _on_hurt_timer_timeout() -> void:
 	if player:
-		player.health_component.hurt(zombie.claw_damage + 5)
+		player.health_component.hurt(zombie.claw_damage + 5,zombie)

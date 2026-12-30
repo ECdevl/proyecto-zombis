@@ -5,7 +5,7 @@ extends ZombieState
 
 func enter(previous_state_path: String, data := {}) -> void:
 	hurt_timer.start(hurt_time)
-	var blend : Vector3 = data.get("blend")
+	var blend : Vector2 = Vector2(randf_range(-1,1),randf_range(-1,1))
 	zombie.at["parameters/zombie_sm/hurt_blend/blend_position"] = blend
 	zombie.playback.start("hurt_blend")
 	await hurt_timer.timeout

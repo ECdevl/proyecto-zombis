@@ -1,17 +1,17 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bwq5dhsmkn52m"]
 
-[ext_resource type="Script" path="res://scripts/core/icon_creator_auto.gd" id="1_auto"]
+[ext_resource type="Script" uid="uid://bgunaie1ontso" path="res://scripts/core/icon_creator_auto.gd" id="1_auto"]
 
-[node name="IconCreatorAuto" type="SubViewport"]
+[node name="IconCreatorAuto" type="SubViewport" unique_id=1789390687]
 own_world_3d = true
 transparent_bg = true
 script = ExtResource("1_auto")
 
-[node name="Camera3D" type="Camera3D" parent="."]
+[node name="Camera3D" type="Camera3D" parent="." unique_id=417698545]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1, 0.15, 0)
 projection = 1
 fov = 140.625
 frustum_offset = Vector2(-0.02, 0)
 
-[node name="OmniLight3D" type="OmniLight3D" parent="."]
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=1455936828]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4023164, 0.41364545, 0.40169424)

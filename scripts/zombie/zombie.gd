@@ -53,6 +53,7 @@ const BLOOD_BURST = preload("res://scenes/effects/blood_burst.tscn")
 @onready var hurt_sound: AudioStreamPlayer3D = %hurt_sound
 @onready var grab_sound: AudioStreamPlayer3D = %grab_sound
 @onready var attack_sound: AudioStreamPlayer3D = %attack_sound
+@onready var drop_in_ragdoll: DropInRagdoll = %DropInRagdoll
 
 func _ready() -> void:
 	playback = at.get("parameters/zombie_sm/playback")
@@ -62,7 +63,6 @@ func _ready() -> void:
 	nav.max_speed = speed
 
 	if health_component:
-		health_component = health_component.duplicate()
 		health_component.death.connect(die)
 		health_component.hurted.connect(hurted)
 
@@ -84,74 +84,52 @@ func push(direction: Vector3) -> void:
 ## Receives damage (connected to `health_component.hurted`). The flinch, blood
 ## and leg check are common to all zombies; what is specific to a special
 ## zombie is added in `_on_hurted()`.
-func hurted(damage: float, info: Dictionary) -> void:
+func hurted(damage: float,who:Node3D) -> void:
 	_play_flinch()
 
-	if info.is_empty():
-		return
 	hurt_sound.play()
-	var who := info.get("who") as Node3D
-	var attacker := info.get("attacker") as Node3D
-	var hit_pos := _resolve_hit_pos(info, who)
 
-	# La sangre siempre sale de `hit_pos` (donde pega el arma) hacia la
-	# dirección de salida del proyectil/tajo; caerá al piso como decal.
-	_spawn_blood(hit_pos, info, who, attacker, damage)
+
 
 	if who != null:
-		if who.is_in_group("zombie_legs_left"):
+		if who.impacted_with.is_in_group("zombie_legs_left"):
 			# Leg hit: emit stun state finished.
 			print_debug("OH MY LEG")
 			state_machine.state.finished.emit("stun", {"direction": 1})
-		elif who.is_in_group("zombie_legs_right"):
+		elif who.impacted_with.is_in_group("zombie_legs_right"):
 			print_debug("OH MY LEG")
 			state_machine.state.finished.emit("stun", {"direction": 0})
+		elif who.impacted_with.is_in_group("zombie_head"):
+			state_machine.state.finished.emit("hurt")
 		else:
-			# Other hits: stagger only. The death/ragdoll path goes through
-			# health <= 0 -> die() -> permanent ragdoll; there is no
-			# ragdoll-after-stagger timer here.
-			# A melee swing whose X is exactly 0 (vertical chop, thrust) does
-			# not push the zombie: no stagger is emitted at all.
-			var sx : Variant = info.get("swing")
-			if (sx is float or sx is int) and is_zero_approx(float(sx)) or sx == null:
-				pass  # no lo empuja
-			else:
-				state_machine.state.finished.emit("hurt", {"blend":sx})
+			state_machine.state.finished.emit("hurt")
 
-	_on_hurted(damage, info)
+	_on_hurted(damage, who)
 
 
 ## Hook: special zombie reaction to damage. Subclasses override this and,
 ## if they want to keep the common code, call `super._on_hurted(damage, info)`.
-func _on_hurted(_damage: float, _info: Dictionary) -> void:
+func _on_hurted(_damage: float, who:Node3D) -> void:
 	pass
 
 @onready var death_sound: AudioStreamPlayer3D = %death_sound
 
 ## Dies (connected to `health_component.death`): transitions to the `death`
 ## state, which starts the permanent ragdoll with the impact impulse.
-func die(damage: float, info: Dictionary) -> void:
+func die(damage: float,who:Node3D) -> void:
 	state_machine.state.finished.emit("death")
 	
-	var impulse := _vec3(info, "impulse")
-	var force := _num(info, "force")
-	# Without built-in impulse (a bullet does not bring it), the direction is
-	# stored in a meta while the impact is resolved.
-	if impulse.length_squared() < 0.0001 and has_meta("melee_hit_dir"):
-		impulse = get_meta("melee_hit_dir") as Vector3
-		if force <= 0.0:
-			force = 800.0
 	
-	ragdoll_component.start(true, impulse, force, _find_hit_bone(info))
+	ragdoll_component.start(true, -health_component.hurt_direction,5)
 
 	if has_meta("melee_hit_dir"):
 		remove_meta("melee_hit_dir")
 
-	_on_died(damage, info)
+	_on_died(damage)
 
 
 ## Hook: custom code at death (drop an object, explode, etc.).
-func _on_died(_damage: float, _info: Dictionary) -> void:
+func _on_died(_damage: float) -> void:
 	pass
 
 

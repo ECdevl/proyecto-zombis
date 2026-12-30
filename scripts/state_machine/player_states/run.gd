@@ -14,13 +14,17 @@ func update(_delta: float) -> void:
 	player._camera_movement()
 	if player.get_current_weapon() and "run_sounds" in player.get_current_weapon():
 		player.weapon_controller.play_audio(player.weapon_controller.current_weapon.run_sounds,true)
-	var tree := player.viewmodel_animation_tree if player.viewmodel_animation_tree else player.animation_tree
+	var tree := player.animation_tree
 	if not player.get_current_weapon():
-		if tree:
+		if player.held_viewmodel_controller.current_viewmodel:
+			player.held_viewmodel_controller.current_viewmodel.play_animation("run")
+	
+		elif tree:
 			tree["parameters/run/blend_amount"] = 1.0
 	else:
-		if is_instance_valid(player.viewmodel_animator):
-			player.viewmodel_animator.play_base(&"run")
+		player.weapon_controller._play_viewmodel_anim(&"run")
+	if player.held_viewmodel_controller.current_viewmodel:
+		player.held_viewmodel_controller.current_viewmodel.play_animation("run")
 	var player_input = Input.get_vector(player.left, player.right, player.forward, player.backward)
 	if player_input != Vector2(0.0,-1.0):
 		finished.emit("walk")
@@ -52,13 +56,14 @@ func physics_update(_delta: float) -> void:
 	
 func exit(next_state_path:String) -> void:
 	viewmodel_sway.bob_speed = 5.0
-	var tree := player.viewmodel_animation_tree if player.viewmodel_animation_tree else player.animation_tree
+	var tree := player.animation_tree
 	if not player.get_current_weapon():
 		if tree:
 			tree["parameters/run/blend_amount"] = 0.0
 	else:
-		if is_instance_valid(player.viewmodel_animator):
-			player.viewmodel_animator.play_base(&"idle")
+		player.weapon_controller._play_viewmodel_anim(&"idle")
 	if not player.get_current_weapon():
 		if player.playback:
 			player.playback.travel("idle")
+	if player.held_viewmodel_controller.current_viewmodel:
+		player.held_viewmodel_controller.current_viewmodel.play_animation("idle")

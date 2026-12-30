@@ -467,3 +467,154 @@ antes/después del cruce y reproducción); `--quit` sin errores de script;
 
 **Pendiente:** `run.gd:15` sigue reiniciando `run_sounds` en cada frame; se
 propone corregirlo como siguiente paso de audio.
+
+---
+
+## D-041 — `ItemDescriptor.item_mesh` acepta `Mesh` y `PackedScene` (2026-12-27)
+
+**Contexto:** el Señor pidió «cambia el sistema de items de pickables para que
+acepte PackedScenes». Los `.tres` de ropa y `linterna.tres` ya apuntaban a
+`PackedScene` (`mochila.tscn`, `scenes/flashlight.tscn`, etc.), mientras que
+munición y armas melee siguen usando `ArrayMesh` (`*.obj`). Por tanto la
+compatibilidad con `Mesh` es obligatoria. El árbol de trabajo estaba a mitad de
+la edición (`item_mesh: Object`, `flashlight_descriptor.gd` con
+`ensure_item_mesh()` roto y `pickable_object.gd` con la línea incompleta
+`if malla `).
+
+**Decisión:**
+1. `ItemDescriptor.item_mesh` pasa a
+   `@export_custom(PROPERTY_HINT_RESOURCE_TYPE, "Mesh,PackedScene") var item_mesh: Resource`:
+   el inspector filtra los tipos válidos y los `.tres` existentes cargan sin
+   cambios (ambos tipos heredan `Resource`).
+2. `PickableItem._aplicar_descriptor()` instancia la `PackedScene` como hija de
+   "Malla" (o asigna `malla.mesh` si es `Mesh`), aplica `decorar_malla()` a
+   todas las `MeshInstance3D` del subárbol y elimina la instancia anterior antes
+   de montar otra.
+3. La colisión convexa se calcula sobre **todas** las mallas del subárbol, con
+   la transformación acumulada hasta la raíz horneada en los puntos y
+   `Colision.transform = IDENTITY` (D-010). Base matemática:
+   `Hull(A ∪ B) = Hull(Hull(A) ∪ Hull(B))`, así que basta reunir los vértices
+   de los cascos convexos de cada malla ya transformados al espacio local del
+   `RigidBody3D`. Una firma `[transform de Malla, mesh de Malla, lista de
+   [transform, mesh]]` evita reconstruir el casco en cada frame del editor.
+4. `icon_creator_auto.gd:create_texture(raiz: Node3D)` calcula el AABB combinado
+   de todas las mallas (`Transform3D * AABB` y `AABB.merge`), centra el objeto y
+   encuadra con cámara ortográfica proporcional al radio; oculta `Light3D` y
+   desactiva `Camera3D` propios de la escena para no sobreexponer el ícono.
+5. Se eliminan `ensure_item_mesh()`, `_ensure_item_mesh()`,
+   `_find_mesh_instance()`, `ensure_icon()` y `decorar_malla()` obsoletos de
+   `FlashlightDescriptor`, y la llamada muerta a `ensure_item_mesh()` en
+   `player.gd:drop_item()`.
+
+**Consecuencia:** `Mesh` y `PackedScene` conviven en descriptor, ícono automático
+y colisión. Verificación con Godot 4.8.stable (`--check-only`, `--editor --quit` y
+sonda `/tmp/opencode/probe_packed.gd`): `linterna.tres`, `mochila.tres`,
+`agua.tres`, `glock-17.tres`, `desert_eagle.tres` y `9mm.tres` instancian y
+producen casco convexo; `item_mesh` expone hint `17` (`RESOURCE_TYPE`) con
+`"Mesh,PackedScene"`. Los errores de `decorar_malla` al abrir
+`scenes/debug/test.tscn` en el editor son preexistentes (reproducidos con
+`HEAD`) por caché de clases del editor; no introducidos por este cambio.
+
+---
+
+## D-042 — Linterna versátil: `LightComponent` + `FlashlightController` + batería (2026-12-28)
+
+**Contexto:** el Señor dejó la linterna funcionando con la tecla `L` pero con un acoplamiento
+difícil de mantener: `FlashlightDescriptor` heredaba de `EquippableDescriptor` (regresión de
+D-031: la linterna podía volverse arma principal sin `viewmodel_model`), `WeaponController`
+contenía el toggle y el anclaje de la linterna, `secondary_equipped_node.get_node("SpotLight3D")`
+asumía un nombre fijo, `_refresh_flashlight_context()` alternaba un bool sin relación con el
+estado real de la luz, `scripts/light_component.gd` sobrescribía `shadow_enabled = false` y
+fijaba `light_energy` a `1.0`, y `battery_life` recién agregada al descriptor no se usaba.
+
+**Decisión:** volver a separar responsabilidades (D-031/D-032), ahora sobre `PackedScene`:
+1. `FlashlightDescriptor extends HoldableDescriptor` con `battery_life` (capacidad máxima) y
+   `battery_drain` (unidades/segundo), además de los parámetros de luz y `caster_mask`.
+   `item_mesh` apunta a `scenes/flashlight.tscn`.
+2. `ItemInstance.battery` guarda la carga **por objeto**, inicializada desde `battery_life` si
+   el descriptor la define. Los descriptores son compartidos (D-: ficha de tipo), así que
+   nunca se guarda estado mutable en ellos.
+3. `LightComponent` (`class_name LightComponent extends SpotLight3D`) es un componente
+   reutilizable dentro de la PackedScene de cualquier objeto emisor: `configure(descriptor,
+   item)` aplica luz, sombras y `shadow_caster_mask`, `toggle()/set_enabled()` controlan el
+   encendido y `_process()` descuenta batería escribiendo de vuelta en `item.battery`, con
+   señales `state_changed`, `battery_changed` y `battery_depleted`. Arranca apagado, tanto en
+   mano como en el mundo.
+4. `FlashlightController` (nodo creado por `Player`, `player.flashlight_controller`) es el
+   único dueño del toggle `L` (`_unhandled_input` con `can_act()` y evento marcado como
+   handled, evitando E-022), del anclaje al hueso `hand_left` del viewmodel (o `armsy`),
+   de la instanciación de `item_mesh` y de las capas `ctx_flashlight`/`flashlight`. Escucha
+   `hands.changed` y `player.weapon_changed`, y busca la linterna en **cualquiera** de las dos
+   manos; sin arma también funciona.
+5. `HandsModel` vuelve a elegir arma principal con `is EquippableDescriptor` en derecha o
+   izquierda y se elimina `secondary_weapon_changed`; `WeaponController` pierde todo código de
+   linterna y `PlayerCarriedInventories._quick_slot_called()` acepta `HoldableDescriptor` para
+   poder equipar la linterna también por atajo rápido.
+
+**Consecuencia:** el estado de batería sobrevive a equipar/soltar/recoger, cualquier objeto con
+`LightComponent` y un descriptor con `battery_life` puede reutilizar el sistema, y el toggle
+no depende del nombre de un nodo ni de tener un arma equipada. Verificación con Godot
+4.8.stable: `godot --headless --path . --quit` sin errores; sonda de unidades
+`/tmp/opencode/probe_flashlight_refactor.gd` (28/28) y sonda de integración en
+`scenes/debug/test.tscn` (16/16), ambas *TODO OK*.
+
+---
+
+## D-043 — Viewmodels independientes por descriptor para ítems sostenidos (consumibles y linterna) (2026-12-28)
+
+**Contexto:** solo los descriptores `EquippableDescriptor` tenían `viewmodel_model`
+(arma principal del viewmodel) y el código de la linterna anclaba su modelo y su
+`LightComponent` en `FlashlightController` contra el esqueleto de `armsy`/viewmodel de
+arma. Los consumibles (`ConsumableItemDescriptor`) no tenían representación ni
+animación en primera persona: `ConsumeState` solo contaba el tiempo y aplicaba
+`player_needs.heal()`. El Señor decidió que cada viewmodel de ítem tenga el item
+modelado dentro y sea independiente del arma.
+
+**Decisión:** un `viewmodel_scene: PackedScene` por descriptor (Opción B):
+1. `HoldableDescriptor` añade `viewmodel_scene: PackedScene`, `hand_offset`,
+   `hand_rot`, `draw_animation`, `idle_animation`, `use_animation`; y `ConsumableItemDescriptor`
+   añade `viewmodel_scene`, `draw_animation`, `eat_animation`, `drink_animation`,
+   `heal_animation`, `holster_animation`, `hand_offset`, `hand_rot`.
+   Se quitaron `hand_offset`/`hand_rot` de `FlashlightDescriptor` (eran duplicados heredados).
+2. Nuevas clases `HeldViewmodel` (`scripts/viewmodels/held_viewmodel.gd`) y
+   `HeldViewmodelController` (`scripts/viewmodels/held_viewmodel_controller.gd`):
+   - `HeldViewmodel` envuelve la instancia de la `PackedScene` (clase Node3D), localiza
+     el `AnimationPlayer`/`AnimationTree`, expone `has_animation`, `play_animation`,
+     `get_animation_length`, `set_speed_scale`, `attach_light` (ancla un `LightComponent`
+     al nodo `light_marker` del viewmodel) y `get_light`.
+   - `HeldViewmodelController` se crea en `Player._ready()` antes que `FlashlightController`;
+     crea el pivote `HeldViewmodelsPivot` bajo `weapon_pivot` (nombre que `WeaponController._free_weapon()`
+     no libera, para no romperlo) y mantiene un viewmodel por `ItemInstance` cuyo descriptor es
+     `HoldableDescriptor` y NO `EquippableDescriptor` (la linterna, no la arma principal).
+3. Flujo de animación contextual:
+   - Al sostener un ítem (linterna u otro holdable con `viewmodel_scene`), el controller baja
+     el arma vía `WeaponController.set_lowered(true)` y reproduce `draw_animation` del viewmodel;
+     cuando esa animación termina, sube el arma (`set_lowered(false)`) y el viewmodel pasa a
+     `idle_animation`. Esto aplica también a armas de una mano (brazo izquierdo abajo en el
+     viewmodel de arma; el viewmodel de la linterna provee el brazo izquierdo).
+   - Al consumir un consumible (`ConsumeState` → `begin_consume(item, duration)`), el arma se
+     baja, el viewmodel del consumible se instancia con velocidad `clip_length / effect_duration`
+     (o se muestra con `draw_animation` si el clip de consumo no existe) y las vistas de
+     lintera se ocultan sin liberarse; `end_consume()` libera el viewmodel del consumible,
+     restaura la visibilidad de la linterna y sube el arma.
+   - `WeaponController.set_lowered(lowered)` usa clips `lower`/`raise` si el asset los tiene;
+     en otro caso hace Tween sobre `weapon_node.position.y` (a -0.35 / 0.0). Mientras
+     `_weapon_lowered`, `_play_viewmodel_anim` ignora `idle`/`draw`/`run`.
+   - `FlashlightController` ya no ancla ni instancia el modelo: obtiene la `HeldViewmodel`
+     del ítem equipado, usa/crea su `LightComponent` (`vm.attach_light`), la configura desde
+     el descriptor y mantiene el toggle `L` y el clip `use_animation` (por defecto `"toggle"`).
+4. `scenes/components/gun_viewmodel.tscn` pasa `parameters/flashlight/blend_amount = 0.0`
+   para que el brazo izquierdo del viewmodel de arma quede abajo, sin capa de linterna.
+5. Placeholders: `scenes/viewmodels/vm_flashlight.tscn` (envuelve `assets/models/item/viewmodels/vm_flashlight.glb`,
+   cuyo nodo `light_marker` recibe el `LightComponent`) y `scenes/viewmodels/vm_agua.tscn`
+   (mallas primitivas + AnimationPlayer con clips `draw`, `consume_drink`, `holster`).
+
+**Consecuencia:** cada ítem sostenido tiene su representación visual y sus animaciones
+contextuales, los consumibles desaparecen de la mano al terminar el consumo y la
+linterna persiste hasta desequipar. Estado mutable sigue fuera de los descriptores
+(D-041/E-044): la duración/velocidad se calcula en el controller. Verificación:
+sonda `tools/probe_viewmodels.tscn` (TODO OK), `check_tscn_connections.py` (1 conexión
+rota preexistente en ui.tscn), editor headless sin errores nuevos. Trampas documentadas
+en E-053 (paths de pistas de Animation deben ser relativos a la raíz de la escena:
+`Mano/Botella/tapa:position`, no `Botella/tapa:...`) y E-054 (`Node.reparent()` falla
+en nodos sin padre; usar `add_child` para hijos sin padre).

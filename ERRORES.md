@@ -1182,3 +1182,128 @@ caminos de cancelación/limpieza antes de continuar.
 
 **Lección:** un `AudioStreamPlayer` nuevo debe estar en el árbol antes de `play()`; los sfx
 transientes del melee viven dentro del propio `MeleeProjectile`, liberado tras el golpe.
+
+---
+
+## E-051 — Edición a medias al migrar pickables a PackedScene (2026-12-27)
+
+**Estado: CORREGIDO.**
+
+**Situación:** en el árbol de trabajo del Señor, `item_descriptor.gd` tenía
+`item_mesh: Object`, `pickable_object.gd:91` contenía la línea incompleta
+`if malla ` (error de sintaxis que impedía compilar el script) y
+`flashlight_descriptor.gd:22-33` tenía un `ensure_item_mesh()` roto:
+`if item_mesh != PackedScene:` comparaba una instancia con la clase (además de
+retornar antes cuando `item_mesh == null`) y luego llamaba
+`item_mesh.instantiate()` sobre un `Object` o `null`.
+
+**Causa:** cambio migratorio interrumpido a mitad; `linterna.tres` ya apuntaba
+a `scenes/flashlight.tscn`, por lo que el método de rescate era innecesario.
+
+**Corrección:** `item_mesh` tipado como `Resource` con filtro
+`"Mesh,PackedScene"`, `pickable_object.gd` sin la línea incompleta y con manejo
+unificado de `Mesh`/`PackedScene`, e `icon_creator_auto.gd` generalizado a
+subárboles `Node3D`. Se eliminaron los métodos obsoletos de
+`FlashlightDescriptor` y la llamada muerta a `ensure_item_mesh()` en
+`player.gd`. Ver D-041.
+
+**Lección:** `if valor != PackedScene:` no comprueba si `valor` es una
+`PackedScene`; la comprobación correcta es `if valor is PackedScene:`. Tampoco
+se debe comparar una instancia contra un tipo para decidir si hay que
+instantizarla.
+
+**Nota colateral:** `resources/weapons/melee/cuchillo.tres` (y `machete.tres`)
+fallan al cargar con `Condition "!int_resources.has(id)"` porque varias
+definiciones `SubResource` fueron borradas en el árbol de trabajo mientras las
+referencias `swings` siguen presentes; fallo preexistente ajeno a este cambio,
+no corregido para no pisar trabajo del Señor.
+
+---
+
+## E-052 — Regresión del acoplamiento de la linterna y batería sin uso (2026-12-28)
+
+**Síntoma:** la linterna encendía con `L` pero el código era frágil: al equiparla en la mano
+derecha se disparaba `main_weapon_changed` y `WeaponController._on_weapon_changed()` emitía
+`push_error("falta viewmodel_model")`; sin arma equipada `viewmodel_gun == null` y la tecla
+`L` no tenía efecto; el toggle accedía a `secondary_equipped_node.get_node("SpotLight3D")`
+por nombre fijo; `_refresh_flashlight_context()` alternaba un bool desconectado del estado de
+la luz y dejaba `print_debug("start")`; `battery_life` no se consultaba en ningún sitio.
+
+**Causa:** `FlashlightDescriptor` pasó a heredar `EquippableDescriptor` (regresión de D-031),
+la responsabilidad de la linterna se movió a `WeaponController` y se eliminó
+`FlashlightController`, y `scripts/light_component.gd` era un `SpotLight3D` con lógica de
+encendido fija (`light_energy = 1.0`, `shadow_enabled = false` en `_ready()`) sin componente
+reutilizable ni estado persistente.
+
+**Corrección:** D-042. `FlashlightDescriptor extends HoldableDescriptor`, `LightComponent`
+reutilizable con batería enlazada a `ItemInstance.battery`, `FlashlightController` como dueño
+único del toggle `L` y del anclaje, `HandsModel` y `WeaponController` limpios de lógica de
+linterna y `print_debug` retirado de `viewmodel_gun.gd`. Verificado con sondas de unidad
+(28/28) e integración (16/16).
+
+---
+
+## E-053 — Paths de pistas de `Animation` en `.tscn` no resueltos (track sin efecto)
+
+**Síntoma:** al editar la escena placeholder `scenes/viewmodels/vm_agua.tscn`, las pistas
+de la animación `consume_drink` como `Botella/tapa:position` o `Botella/tapa:visible`
+no se aplicaban (la tapa no se destapaba); la escena cargaba con warnings de
+`Animation ... track path not found`.
+
+**Causa:** en una escena `.tscn`, los paths de pistas de nodos se expresan
+relativos a la raíz de la escena. `Botella/tapa:position` desde la raíz
+`VMAgua` no existe porque la ruta correcta es `Mano/Botella/tapa:position`.
+
+**Corrección:** usar `Mano/Botella/tapa:position` y `Mano/Botella/tapa:visible`.
+Verificado: la escena carga sin warnings de track no resuelto y los clips
+`consume_drink`/`consume_eat`/`draw`/`holster` aparecen con longitudes
+5.0/5.0/0.5/0.4 s.
+
+---
+
+## E-054 — `Node.reparent()` falla en nodos sin padre
+
+**Síntoma:** al implementar `HeldViewmodel.attach_light()`, el `LightComponent` no
+sucedía de la instancia a `light_marker`: `Node needs a parent to be reparented`.
+
+**Causa:** `reparent()` en Godot 4 requiere que el nodo tenga un padre.
+
+**Corrección:** en `HeldViewmodel.attach_light()`, usar `target.add_child(light)`
+cuando `light.get_parent() == null`; usar `light.reparent(target)` solo cuando el nodo
+ya tenía un padre. Verificado en el probe de la linterna (`vm.get_light()` expone el
+`LightComponent` colgado en `light_marker`).
+
+---
+
+## E-055 — Corrupción por prefijos de línea y pérdida de progreso por restauración desde HEAD (2026-12-29)
+
+**Estado: CORREGIDO.** Progreso no commiteado recuperado desde una instantánea de
+OpenCode; incidente registrado como E-055 para no colisionar con los E-051/E-052
+históricos de este documento (fechados 2026-12-27 y 2026-12-28).
+
+**Situación:** en la sesión del 2026-12-29 varios archivos quedaron escritos con
+prefijos de número de línea del visor (`N: `), incluidos `project.godot`,
+documentos y recursos; además se perdió el estado no commiteado del proyecto
+(miles de archivos, incluidos assets y el addon `dropin_ragdoll`) al restaurar
+masivamente desde `git HEAD` sin respaldo previo.
+
+**Causa:** se copió la salida del visor con números de línea dentro de los
+archivos y luego se asumió que `HEAD` era la única fuente válida, sin inspeccionar
+ni respaldar antes los cambios locales.
+
+**Corrección:** se localizó la instantánea previa al daño en el almacén de
+OpenCode (`c18500b67d`, 2026-12-28 09:52:03), se copió el árbol de trabajo actual
+a `/tmp/opencode/restore_c185_20261229/backup_current.tar.gz`, se restauró la
+instantánea sin tocar `.git` ni `.godot`, se reaplicó la regla permanente de
+alcance en `AGENTS.md` y se verificó con `tools/probe_viewmodels.tscn` (25
+comprobaciones, 0 fallos). La instantánea restaurada contiene Godot 4.8,
+`dropin_ragdoll` activo, `pickable_object` con soporte de `PackedScene` y `Mesh`,
+y los viewmodels por sostenible.
+
+**Regla permanente impuesta por el Señor:** este agente no vuelve a estar a cargo
+de programar sistemas enteros; solo puede trabajar en cambios que requieran como
+máximo 2 nodos o 2 scripts. Nunca restaurar ni sobrescribir un archivo desde Git
+sin revisar y respaldar antes sus cambios locales.
+
+**Lección:** no copiar números de línea del visor dentro de los archivos y
+respaldar el árbol de trabajo antes de cualquier restauración.

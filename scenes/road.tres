@@ -55,9 +55,6 @@ data = {
 [sub_resource type="ImageTexture" id="ImageTexture_vjcsn"]
 image = SubResource("Image_hgidx")
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_q5f8r"]
-points = PackedVector3Array(-3.3650794, -3.3650794, -0.115079366, 3.3650794, 3.3650794, 0.0952381, 3.3650794, 3.3650794, -0.115079366, -3.3650794, 3.3650794, 0.0952381, 3.3650794, -3.3650794, 0.0952381, 3.3650794, -3.3650794, -0.115079366, -3.3650794, 3.3650794, -0.115079366, -3.3650794, -3.3650794, 0.0952381)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_krexj"]
 resource_name = "Material"
 cull_mode = 2
@@ -132,9 +129,6 @@ data = {
 [sub_resource type="ImageTexture" id="ImageTexture_q5f8r"]
 image = SubResource("Image_4x8xb")
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_niwbp"]
-points = PackedVector3Array(-3.7873116, 1.5605876, -0.23864126, 5.269841, 7.9821424, 0.25540632, 5.269841, 3.0422306, 0.25540632, -5.269841, 7.9821424, 0.25540632, 5.269841, 7.9821424, -0.23864126, -5.269841, 7.9821424, -0.23864126, -3.7873116, 1.5605876, 0.25540632, 3.7873116, 1.5605876, -0.23864126, -5.269841, 3.0422306, 0.25540632, 3.4582043, 1.2308197, 0.09069156, 5.269841, 3.0422306, -0.23864126, -5.269841, 3.0422306, -0.23864126, 3.7873116, 1.5605876, 0.25540632, -3.4582043, 1.2308197, -0.07387813, 3.4582043, 1.2308197, -0.07387813, -3.4582043, 1.2308197, 0.09069156)
-
 [sub_resource type="ArrayMesh" id="ArrayMesh_mu5cj"]
 _surfaces = [{
 "aabb": AABB(-6.880208, -6.9036455, -0.0625, 13.1875, 13.25, 0.125),
@@ -179,9 +173,6 @@ data = {
 [sub_resource type="ImageTexture" id="ImageTexture_melmi"]
 image = SubResource("Image_vjcsn")
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_wqjml"]
-points = PackedVector3Array(-3.6176445, -2.381445, -0.16765875, -0.045706406, 6.451559, 0.25297618, 6.4749584, -0.070423335, 0.25297618, -2.9878452, -3.012562, 0.25297618, 6.4749584, -7.0087585, -0.16765875, -0.045706406, 6.451559, -0.16765875, -6.985359, 6.451559, 0.25297618, 6.4749584, -7.0087585, 0.25297618, -6.985359, 6.451559, -0.16765875, 6.4749584, -0.070423335, -0.16765875, 0.58541065, -5.9560184, -0.16765875, -5.932619, 1.1918108, 0.25297618, 2.8990674, -6.797947, 0.25297618, -6.563736, 2.8743505, -0.16765875, 0.58541065, -5.9560184, 0.25297618, 2.8990674, -6.797947, -0.16765875, -6.7745476, 3.7149615, 0.25297618, -5.510996, 0.3498822, -0.16765875, -2.1459165, -3.853173, -0.16765875, -3.6176445, -2.381445, 0.25297618, 4.5816073, -7.0087585, 0.25297618, -6.985359, 5.398819, -0.16765875, -2.1459165, -3.853173, 0.25297618, -5.510996, 0.3498822, 0.25297618, 4.5816073, -7.0087585, -0.16765875, -6.985359, 5.398819, 0.25297618, 1.6368333, -6.3776417, 0.25297618, -6.3542423, 2.2432334, 0.25297618, -5.932619, 1.1918108, -0.16765875, -6.7745476, 3.7149615, -0.16765875, 1.6368333, -6.3776417, -0.16765875, -6.3542423, 2.2432334, -0.16765875)
-
 [sub_resource type="ArrayMesh" id="ArrayMesh_flllm"]
 _surfaces = [{
 "aabb": AABB(-5.4602275, -1.1647725, -0.0625, 6.625, 6.625, 0.125),
@@ -225,9 +216,6 @@ data = {
 
 [sub_resource type="ImageTexture" id="ImageTexture_y6en1"]
 image = SubResource("Image_8hy6g")
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_4n3nm"]
-points = PackedVector3Array(-3.4088225, 3.303427, -0.11507937, 1.2167206, 5.512779, 0.09523809, 1.2167206, 5.512779, -0.11507937, 1.2167206, -1.2167206, 0.09523809, -5.512779, -1.2167206, 0.09523809, 1.2167206, -1.2167206, -0.11507937, -5.512779, -1.2167206, -0.11507937, -3.303427, 3.4088225, 0.09523809, -1.4122373, 4.77567, -0.11507937, -4.77567, 1.4122373, 0.09523809, -1.6223695, 4.6702743, 0.09523809, -4.6702743, 1.6223695, -0.11507937, -5.512779, -0.9011929, -0.11507937, 0.9011929, 5.512779, 0.09523809, -5.512779, -0.9011929, 0.09523809, 0.9011929, 5.512779, -0.11507937, -1.6223695, 4.6702743, -0.11507937, -4.6702743, 1.6223695, 0.09523809, -0.46631312, 5.0911975, 0.09523809, -5.0911975, 0.46631312, -0.11507937, -3.303427, 3.4088225, -0.11507937, -3.4088225, 3.303427, 0.09523809, -1.4122373, 4.77567, 0.09523809, -4.77567, 1.4122373, -0.11507937, -5.0911975, 0.46631312, 0.09523809, -0.46631312, 5.0911975, -0.11507937)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5i8qj"]
 resource_name = "Material.001"
@@ -301,8 +289,13 @@ data = {
 [sub_resource type="ImageTexture" id="ImageTexture_jfyc7"]
 image = SubResource("Image_0xy0o")
 
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_ow7a0"]
-points = PackedVector3Array(-5.2678995, -7.019965, -0.23876509, 5.2834997, -0.2578287, 0.2560254, 5.2834997, -0.2578287, -0.23876509, -5.2678995, -0.2578287, 0.2560254, 5.2834997, -7.019965, 0.2560254, 5.2834997, -7.019965, -0.23876509, -5.2678995, -0.2578287, -0.23876509, -5.2678995, -7.019965, 0.2560254)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5w6u6"]
+resource_name = "asfalto"
+cull_mode = 2
+albedo_texture = ExtResource("1_hgidx")
+normal_enabled = true
+normal_texture = ExtResource("2_4x8xb")
+metadata/_gltf_primary_texture_coord = 0
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_5bicm"]
 _surfaces = [{
@@ -326,7 +319,7 @@ _surfaces = [{
 "format": 34896613399,
 "index_count": 36,
 "index_data": PackedByteArray("AAABAAIAAAADAAEABAAFAAYABAAHAAUACAAJAAoACAALAAkADAANAA4ADAAPAA0AEAARABIAEAATABEAFAAVABYAFAAXABUA"),
-"material": SubResource("StandardMaterial3D_4gcuy"),
+"material": SubResource("StandardMaterial3D_5w6u6"),
 "name": "asfalto",
 "primitive": 3,
 "uv_scale": Vector4(0, 0, 0, 0),
@@ -365,7 +358,7 @@ _surfaces = [{
 }]
 blend_shape_mode = 0
 
-[sub_resource type="ArrayMesh" id="ArrayMesh_0r4h4"]
+[sub_resource type="ArrayMesh" id="ArrayMesh_ieva6"]
 resource_name = "raods_Union Calles Estandares"
 _surfaces = [{
 "aabb": AABB(-3.3125, -3.3125, -0.0625, 6.625, 6.625, 0.125),
@@ -392,66 +385,30 @@ data = {
 "width": 64
 }
 
-[sub_resource type="ImageTexture" id="ImageTexture_misx4"]
+[sub_resource type="ImageTexture" id="ImageTexture_0r4h4"]
 image = SubResource("Image_8wopl")
-
-[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_v6jhr"]
-points = PackedVector3Array(-3.3650794, -3.3650794, -0.115079366, 3.3650794, 3.3650794, 0.0952381, 3.3650794, 3.3650794, -0.115079366, -3.3650794, 3.3650794, 0.0952381, 3.3650794, -3.3650794, 0.0952381, 3.3650794, -3.3650794, -0.115079366, -3.3650794, 3.3650794, -0.115079366, -3.3650794, -3.3650794, 0.0952381)
 
 [resource]
 item/0/name = "Calle Estandar_Ruta"
 item/0/mesh = SubResource("ArrayMesh_hgidx")
-item/0/mesh_transform = Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 7.5754695, 0, 0)
-item/0/mesh_cast_shadow = 1
-item/0/shapes = [SubResource("ConvexPolygonShape3D_q5f8r"), Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 7.5754695, 0, 0)]
-item/0/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-item/0/navigation_layers = 1
 item/0/preview = SubResource("ImageTexture_vjcsn")
 item/1/name = "Calle Estandar_Ruta Con Vereda Esquina"
 item/1/mesh = SubResource("ArrayMesh_8hy6g")
-item/1/mesh_transform = Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 0, 0, 10.870056)
-item/1/mesh_cast_shadow = 1
-item/1/shapes = [SubResource("ConvexPolygonShape3D_niwbp"), Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 0, 0, 10.870056)]
-item/1/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-item/1/navigation_layers = 1
 item/1/preview = SubResource("ImageTexture_q5f8r")
 item/2/name = "Calle Estandar_Ruta Curva Amplia"
 item/2/mesh = SubResource("ArrayMesh_8wopl")
-item/2/mesh_transform = Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 21.206156, 0, 0)
-item/2/mesh_cast_shadow = 1
-item/2/shapes = [SubResource("ConvexPolygonShape3D_wqjml"), Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 21.206156, 0, 0)]
-item/2/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-item/2/navigation_layers = 1
 item/2/preview = SubResource("ImageTexture_melmi")
 item/3/name = "Calle Estandar_Ruta Curva Estrecha"
 item/3/mesh = SubResource("ArrayMesh_niwbp")
-item/3/mesh_transform = Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 11.882624, 0, 5.278931)
-item/3/mesh_cast_shadow = 1
-item/3/shapes = [SubResource("ConvexPolygonShape3D_4n3nm"), Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 11.882624, 0, 5.278931)]
-item/3/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-item/3/navigation_layers = 1
 item/3/preview = SubResource("ImageTexture_y6en1")
 item/4/name = "Calle Estandar_Ruta Recta Con Vereda"
 item/4/mesh = SubResource("ArrayMesh_p5122")
-item/4/mesh_transform = Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 0, 0, 10.870056)
-item/4/mesh_cast_shadow = 1
-item/4/shapes = [SubResource("ConvexPolygonShape3D_ow7a0"), Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 0, 0, 10.870056)]
-item/4/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-item/4/navigation_layers = 1
 item/4/preview = SubResource("ImageTexture_jfyc7")
 item/5/name = "Calle Estandar_Ruta_002"
 item/5/mesh = SubResource("ArrayMesh_5w6u6")
 item/5/mesh_transform = Transform3D(0.7071067, -0.7071068, 5.9604645e-08, 5.9604645e-08, 0, -1, 0.7071068, 0.7071067, 5.9604645e-08, 18.369787, 0, 11.992647)
-item/5/mesh_cast_shadow = 1
 item/5/shapes = [SubResource("ConvexPolygonShape3D_acpfc"), Transform3D(0.7071067, -0.7071068, 5.9604645e-08, 5.9604645e-08, 0, -1, 0.7071068, 0.7071067, 5.9604645e-08, 18.369787, 0, 11.992647)]
-item/5/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-item/5/navigation_layers = 1
 item/5/preview = SubResource("ImageTexture_4n3nm")
 item/6/name = "Union Calles Estandares_Rutas"
-item/6/mesh = SubResource("ArrayMesh_0r4h4")
-item/6/mesh_transform = Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 0, 0, 0)
-item/6/mesh_cast_shadow = 1
-item/6/shapes = [SubResource("ConvexPolygonShape3D_v6jhr"), Transform3D(1, 0, 0, 0, -3.5762787e-07, -0.99999994, 0, 0.99999994, -3.5762787e-07, 0, 0, 0)]
-item/6/navigation_mesh_transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-item/6/navigation_layers = 1
-item/6/preview = SubResource("ImageTexture_misx4")
+item/6/mesh = SubResource("ArrayMesh_ieva6")
+item/6/preview = SubResource("ImageTexture_0r4h4")

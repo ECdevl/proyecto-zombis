@@ -1,0 +1,99 @@
+[gd_scene format=3 uid="uid://f7denbd6sp3b"]
+
+[ext_resource type="Script" uid="uid://bwc5g6tkdip0m" path="res://scripts/viewmodel_gun.gd" id="1_3v74g"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_3v74g"]
+animation = &"one_hand"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tb8k6"]
+animation = &"draw"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2whac"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_66ip1"]
+animation = &"punch"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cjv4j"]
+animation = &"reload"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1wb7q"]
+animation = &"run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wqhd8"]
+animation = &"shoot"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_1uuyx"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7dj3x"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_flvjn"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_m3am6"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_wed3m"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_lni0j"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ocf5f"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_afogd"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_laao5"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_pj2e0"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_73s0e"]
+states/draw/node = SubResource("AnimationNodeAnimation_tb8k6")
+states/draw/position = Vector2(290, 175)
+states/idle/node = SubResource("AnimationNodeAnimation_2whac")
+states/idle/position = Vector2(321, 43)
+states/punch/node = SubResource("AnimationNodeAnimation_66ip1")
+states/punch/position = Vector2(519, 110)
+states/reload/node = SubResource("AnimationNodeAnimation_cjv4j")
+states/reload/position = Vector2(564, 43)
+states/run/node = SubResource("AnimationNodeAnimation_1wb7q")
+states/run/position = Vector2(682, 100)
+states/shoot/node = SubResource("AnimationNodeAnimation_wqhd8")
+states/shoot/position = Vector2(553, 211)
+transitions = ["Start", "draw", SubResource("AnimationNodeStateMachineTransition_1uuyx"), "draw", "idle", SubResource("AnimationNodeStateMachineTransition_7dj3x"), "idle", "run", SubResource("AnimationNodeStateMachineTransition_flvjn"), "run", "idle", SubResource("AnimationNodeStateMachineTransition_m3am6"), "idle", "shoot", SubResource("AnimationNodeStateMachineTransition_wed3m"), "shoot", "idle", SubResource("AnimationNodeStateMachineTransition_lni0j"), "punch", "idle", SubResource("AnimationNodeStateMachineTransition_ocf5f"), "idle", "punch", SubResource("AnimationNodeStateMachineTransition_afogd"), "idle", "reload", SubResource("AnimationNodeStateMachineTransition_laao5"), "reload", "idle", SubResource("AnimationNodeStateMachineTransition_pj2e0")]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_7dj3x"]
+filter_enabled = true
+filters = ["rig/Skeleton3D:f_middle.01.L.001", "rig/Skeleton3D:f_middle.01.L.002", "rig/Skeleton3D:f_middle.01.L.003", "rig/Skeleton3D:forearm_left", "rig/Skeleton3D:hand_left", "rig/Skeleton3D:thumb.01.L", "rig/Skeleton3D:thumb.02.L", "rig/Skeleton3D:upper_arm_left"]
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_3v74g"]
+graph_offset = Vector2(-665.5881, 136.51071)
+nodes/StateMachine/node = SubResource("AnimationNodeStateMachine_73s0e")
+nodes/StateMachine/position = Vector2(-280, 180)
+nodes/one_hand/node = SubResource("AnimationNodeBlend2_7dj3x")
+nodes/one_hand/position = Vector2(40, 160)
+nodes/Animation/node = SubResource("AnimationNodeAnimation_3v74g")
+nodes/Animation/position = Vector2(-180, 400)
+node_connections = [&"output", 0, &"one_hand", &"one_hand", 0, &"StateMachine", &"one_hand", 1, &"Animation"]
+
+[node name="GunViewmodel" type="Node3D" unique_id=1364300834]
+script = ExtResource("1_3v74g")
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." unique_id=2001248381]
+unique_name_in_owner = true
+
+[node name="AnimationTree" type="AnimationTree" parent="." unique_id=861349362]
+unique_name_in_owner = true
+tree_root = SubResource("AnimationNodeBlendTree_3v74g")
+parameters/one_hand/blend_amount = 0.0

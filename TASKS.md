@@ -636,3 +636,36 @@ dependencias, así que aparecen errores de compilación falsos. Ver `ERRORES.md`
   - [ ] Probar en juego: cadencia de caminar/correr y volumen del randomizer
   - [ ] Corregir `run.gd:15`: `play_audio(run_sounds)` se reinicia en cada `update()`
   - [ ] Decidir si los pasos deben seguir sonando al apuntar (hoy se inhiben con ADS, E-027)
+
+- [x] **T-029 Refactor de linterna versátil y batería por objeto** (2026-12-28, D-042, E-052)
+  - [x] `LightComponent` reutilizable en `scenes/flashlight.tscn`; configuración desde
+        descriptor, toggle y descuento de `ItemInstance.battery`
+  - [x] `FlashlightController` único dueño del toggle `L`, anclaje al brazo izquierdo y
+        capas de animación; funciona con o sin arma y en cualquiera de las dos manos
+  - [x] `FlashlightDescriptor extends HoldableDescriptor` con `battery_life` y `battery_drain`
+  - [x] `WeaponController`, `HandsModel` y `Player` limpios de acoplamientos de linterna
+  - [x] Sondas: 28/28 unitarias y 16/16 de integración en `scenes/debug/test.tscn`
+  - [ ] Probar en juego: autonomía de la batería, recarga/sustitución y soltar/recoger
+        una linterna con carga parcial
+
+- [ ] **T-030 Viewmodels independientes por descriptor para consumibles y linterna** (2026-12-28, D-043)
+  - [x] `HoldableDescriptor` y `ConsumableItemDescriptor`: nuevos campos `viewmodel_scene`,
+        `hand_offset`, `hand_rot` y los nombres de animación por tipo (`draw`/`idle`/`use`
+        en Holdable, `draw`/`consume_eat`/`consume_drink`/`consume_heal`/`holster` en Consumable);
+        `FlashlightDescriptor` ya no declara `hand_offset`/`hand_rot` duplicados
+  - [x] Nuevas `scripts/viewmodels/held_viewmodel.gd` (`HeldViewmodel`) y
+        `scripts/viewmodels/held_viewmodel_controller.gd` (`HeldViewmodelController`)
+  - [x] `WeaponController.set_lowered()` y supresión de `idle`/`draw`/`run` mientras
+        `_weapon_lowered`; pivot `HeldViewmodelsPivot` que no interfiere con
+        `WeaponController._free_weapon()`
+  - [x] `ConsumeState` inicia `begin_consume`/`end_consume`; velocidad del clip =
+        `clip_length / effect_duration`
+  - [x] `FlashlightController` delega el modelo y el `LightComponent` al
+        `HeldViewmodelController` del ítem equipado
+  - [x] Placeholders `scenes/viewmodels/vm_flashlight.tscn` y `scenes/viewmodels/vm_agua.tscn`;
+        asignados `viewmodel_scene` en `resources/items/linterna.tres` y
+        `resources/consumables/agua.tres`
+  - [x] `scenes/components/gun_viewmodel.tscn`: `parameters/flashlight/blend_amount = 0.0`
+  - [x] Sonda `tools/probe_viewmodels.tscn` (TODO OK); `check_tscn_connections.py`
+  - [ ] Probar en juego: consumir agua (botella destapada), linterna con arma equipada
+        y consumible con linterna equipada (ocultación temporal de la linterna)

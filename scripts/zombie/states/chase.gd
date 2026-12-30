@@ -213,7 +213,7 @@ func hurt_target(grab:bool = false) -> void:
 	else:
 		if zombie.state_machine.state == self:
 			
-			player.health_component.hurt(zombie.claw_damage, {"attacker": zombie, "hit_pos": zombie.global_position})
+			player.health_component.hurt(zombie.claw_damage, zombie)
 
 
 ## True si el objetivo es un Player agarrado por OTRO zombi.

@@ -7,6 +7,7 @@
 [resource]
 script = ExtResource("1_siukp")
 ammo_type = 2
+rounds = 150
 item_name = ".50 AE - Municion"
 icon = ExtResource("1_1j25l")
 item_mesh = ExtResource("1_hcdpy")

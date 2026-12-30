@@ -1,8 +1,7 @@
 class_name SkeletonUtils extends RefCounted
 ## Búsqueda de huesos del brazo izquierdo por nombre normalizado.
-## Antes ViewmodelAnimator y WeaponController tenían cada uno su propia copia
-## de la normalización; acá vive una sola vez para ambas necesidades:
-## capas de animación (ViewmodelAnimator) y anclaje de la linterna (FlashlightController).
+## Centraliza la normalización y búsqueda para evitar criterios divergentes
+## entre consumidores del esqueleto (por ejemplo, el anclaje de la linterna).
 
 static func normalize_bone_name(name: String) -> String:
 	var n: String = name.to_lower()

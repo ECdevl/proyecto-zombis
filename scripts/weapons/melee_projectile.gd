@@ -35,9 +35,10 @@ func setup(melee: Melee, swing: SwingData, by: Node3D) -> void:
 	set_projectile(melee.damage, melee.weapon_range)
 	audio_swing = AudioStreamPlayer.new()
 	audio_hit = AudioStreamPlayer.new()
+	audio_swing.stream = melee.melee_swing
 	add_child(audio_swing)
 	add_child(audio_hit)
-	audio_swing.stream = melee.melee_swing
+	
 	audio_swing.play()
 	audio_hit.stream = melee.melee_hit
 
@@ -88,6 +89,7 @@ func fire() -> void:
 		_apply_hit_with_dir(hitbox, result.position, zombie)
 		
 	_draw_swing(origin, aim, axis, angles)
+	await audio_swing.finished
 	queue_free()
 
 
@@ -158,7 +160,7 @@ func _apply_hit_with_dir(collider: Object, hit_pos: Vector3, zombie: Zombie) -> 
 	if hitbox.is_in_group("zombie_head"):
 		zombie.set_meta("melee_hit_dir", push_direction.normalized() if push_direction.length_squared() > 0.0001 else (-get_viewport().get_camera_3d().global_basis.z))
 
-	zombie.health_component.hurt(dmg, {"who":hitbox,"attacker":_attacker(),"hit_pos":hit_pos,"impulse":push_direction,"force":knockback,"swing":swing_data_ref.direction})
+	zombie.health_component.hurt(dmg, _attacker())
 	if _attacker() is Player:
 		var att : Player = _attacker()
 		att.attacked_close.emit()

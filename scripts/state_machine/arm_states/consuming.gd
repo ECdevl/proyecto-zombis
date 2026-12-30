@@ -33,6 +33,9 @@ func enter(_previous_state_path: String, data: Dictionary = {}) -> void:
 		ConsumableItemDescriptor.ConsumeType.HEAL:
 			stat_enum = PlayerNeeds.Needs.HEALTH
 
+	if player != null and player.held_viewmodel_controller != null:
+		player.held_viewmodel_controller.begin_consume(item, remaining_duration)
+
 	while not fully_consumed and not cancel:
 		if not player.can_act():
 			break
@@ -51,6 +54,8 @@ func handle_input(event: InputEvent) -> void:
 		finished.emit("normal")
 
 func exit(_next_state_path: String) -> void:
+	if player != null and player.held_viewmodel_controller != null:
+		player.held_viewmodel_controller.end_consume()
 	if item == null:
 		consumed.emit(null)
 	elif fully_consumed:

@@ -1,0 +1,128 @@
+[gd_scene format=3 uid="uid://b44gf5n6l5y7q"]
+
+[ext_resource type="PackedScene" uid="uid://buxt7u37ilxqg" path="res://assets/models/weapons/firearm/viewmodels/shotguns/SHOTGUN.glb" id="1_54jrq"]
+[ext_resource type="Script" uid="uid://bwc5g6tkdip0m" path="res://scripts/viewmodel_gun.gd" id="2_1c4q7"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_tb8k6"]
+animation = &"draw"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2whac"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_66ip1"]
+animation = &"punch"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cjv4j"]
+animation = &"reload"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_1wb7q"]
+animation = &"run"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_wqhd8"]
+animation = &"shoot"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_1uuyx"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_7dj3x"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_flvjn"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_m3am6"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_wed3m"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_lni0j"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_ocf5f"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_afogd"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_laao5"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_pj2e0"]
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_73s0e"]
+states/Start/position = Vector2(195, 100)
+states/draw/node = SubResource("AnimationNodeAnimation_tb8k6")
+states/draw/position = Vector2(290, 175)
+states/idle/node = SubResource("AnimationNodeAnimation_2whac")
+states/idle/position = Vector2(321, 43)
+states/punch/node = SubResource("AnimationNodeAnimation_66ip1")
+states/punch/position = Vector2(519, 110)
+states/reload/node = SubResource("AnimationNodeAnimation_cjv4j")
+states/reload/position = Vector2(564, 43)
+states/run/node = SubResource("AnimationNodeAnimation_1wb7q")
+states/run/position = Vector2(682, 100)
+states/shoot/node = SubResource("AnimationNodeAnimation_wqhd8")
+states/shoot/position = Vector2(553, 211)
+transitions = ["Start", "draw", SubResource("AnimationNodeStateMachineTransition_1uuyx"), "draw", "idle", SubResource("AnimationNodeStateMachineTransition_7dj3x"), "idle", "run", SubResource("AnimationNodeStateMachineTransition_flvjn"), "run", "idle", SubResource("AnimationNodeStateMachineTransition_m3am6"), "idle", "shoot", SubResource("AnimationNodeStateMachineTransition_wed3m"), "shoot", "idle", SubResource("AnimationNodeStateMachineTransition_lni0j"), "punch", "idle", SubResource("AnimationNodeStateMachineTransition_ocf5f"), "idle", "punch", SubResource("AnimationNodeStateMachineTransition_afogd"), "idle", "reload", SubResource("AnimationNodeStateMachineTransition_laao5"), "reload", "idle", SubResource("AnimationNodeStateMachineTransition_pj2e0")]
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_jvenc"]
+graph_offset = Vector2(-599.33563, 145.30164)
+nodes/StateMachine/node = SubResource("AnimationNodeStateMachine_73s0e")
+nodes/StateMachine/position = Vector2(-280, 180)
+node_connections = [&"output", 0, &"StateMachine"]
+
+[node name="SHOTGUN" unique_id=1355434237 instance=ExtResource("1_54jrq")]
+script = ExtResource("2_1c4q7")
+can_one_hand = false
+
+[node name="Skeleton3D" parent="rig" parent_id_path=PackedInt32Array(1883754695) index="0" unique_id=811530272]
+bones/0/position = Vector3(-0.0010072738, -0.3277579, 0.100183874)
+bones/0/rotation = Quaternion(-0.7071069, 8.429369e-08, -8.4293646e-08, 0.70710665)
+bones/1/position = Vector3(-0.11352992, -0.1837647, 0.41544628)
+bones/1/rotation = Quaternion(0.25792837, 0.17834091, 0.8470031, 0.42924726)
+bones/2/position = Vector3(-0.17136043, -0.16890234, 0.00834541)
+bones/2/rotation = Quaternion(-0.10262114, 0.7440488, 0.6599489, 0.018105984)
+bones/3/position = Vector3(0.39277953, -0.34155148, -0.23022352)
+bones/3/rotation = Quaternion(0.4226838, 0.027051453, 0.90356886, -0.06457511)
+bones/5/position = Vector3(0.06771128, 0.052555412, -0.438877)
+bones/5/rotation = Quaternion(4.14729e-08, -0.8863528, -0.46301052, -2.166449e-08)
+bones/6/position = Vector3(0.20510145, 0.20017685, -0.4332353)
+bones/6/rotation = Quaternion(0.08946344, 0.0034021991, 0.004057874, 0.99597603)
+bones/7/rotation = Quaternion(-0.27716815, -0.6505213, 0.27716807, 0.65052116)
+bones/8/position = Vector3(3.681965e-08, 0.32975292, -0.27728754)
+bones/9/rotation = Quaternion(0.92248267, 1.8443573e-07, -4.399726e-07, -0.38603854)
+bones/10/position = Vector3(0.20642269, -0.1609736, 0.014151625)
+bones/10/rotation = Quaternion(-0.1903409, 0.39791027, 0.75446755, 0.48602107)
+bones/11/rotation = Quaternion(-0.21879874, 0.867312, 0.44609112, 0.02999714)
+bones/12/rotation = Quaternion(0.20047915, 0.81848955, 0.4734418, 0.25638995)
+bones/14/rotation = Quaternion(0.29041216, -0.13057706, 0.50406754, 0.8028241)
+bones/15/rotation = Quaternion(0.043227255, 3.608293e-07, 0.46803752, 0.88265073)
+bones/16/rotation = Quaternion(7.3795974e-08, 1.6311334e-07, -6.687137e-08, 1)
+bones/17/rotation = Quaternion(0.2015081, 0.9061056, 0.34664625, -0.13492052)
+bones/18/rotation = Quaternion(-0.09119568, -0.08893088, -0.10185455, 0.98661053)
+bones/20/position = Vector3(-0.4223544, -0.36426863, 0.04945887)
+bones/20/rotation = Quaternion(0.624573, -0.0018761903, 0.20761432, -0.7528622)
+bones/21/rotation = Quaternion(0.65256476, 0.5890108, 0.3989033, 0.2609631)
+bones/22/rotation = Quaternion(-0.5380255, 0.7853783, 0.06175422, 0.29982674)
+bones/23/rotation = Quaternion(-0.13430144, 0.9796776, 0.13804679, -0.056017954)
+bones/24/rotation = Quaternion(0.406628, 0.14499174, -0.12604305, 0.89316523)
+bones/25/rotation = Quaternion(0.1290196, 0.13669896, -0.12708253, 0.97391856)
+bones/26/rotation = Quaternion(-3.138562e-07, 4.1590287e-08, 1.3787873e-07, 1)
+bones/27/rotation = Quaternion(-0.73443615, 0.6406073, 0.101457596, 0.19983038)
+bones/28/rotation = Quaternion(0.2192188, 0.16252047, 0.2463768, 0.9299616)
+bones/29/rotation = Quaternion(0.50140244, -0.044769235, 0.00014997994, 0.8640552)
+
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="." index="4" unique_id=948859980]
+
+[node name="AnimationTree" type="AnimationTree" parent="." index="5" unique_id=1790087613]
+unique_name_in_owner = true
+root_node = NodePath("%AnimationTree/..")
+tree_root = SubResource("AnimationNodeBlendTree_jvenc")
+anim_player = NodePath("../AnimationPlayer")

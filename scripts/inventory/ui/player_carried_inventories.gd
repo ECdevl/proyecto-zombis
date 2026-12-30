@@ -45,7 +45,7 @@ func _quick_slot_called(item:ItemInstance) -> void:
 		# El slot quedó apuntando a un objeto que ya salió al mundo.
 		# No se resucita: evita que el mismo ItemInstance esté en mano y pickable.
 		return
-	if item.descriptor is EquippableDescriptor:
+	if item.descriptor is HoldableDescriptor:
 		var already_held : ItemInstance = hands.get_held(HandsModel.Hand.RIGHT)
 		if already_held == item:
 			return
@@ -65,6 +65,9 @@ func has_item(item: ItemInstance) -> bool:
 		if model.has_item(item):
 			return true
 	return false
+
+func get_hands_item(hand:HandsModel.Hand) -> ItemInstance:
+	return hands.get_held(hand)
 
 func add_quick_slot() -> void:
 	if quick_slots == null:

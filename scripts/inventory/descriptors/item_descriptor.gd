@@ -18,12 +18,14 @@ signal icon_ready
 @export var icon: Texture2D
 @export var weight: float
 @export var max_stack: int = 1
-@export var dimensions := Vector2i(1, 1)
-## Malla del objeto en el mundo (el ArrayMesh del modelo importado, FBX).
-## Al soltarlo, PickableItem la vuelca en su hijo "Malla"; para decorarla
-## (rotarla, posicionarla) se puede ver en el editor asignando el descriptor
-## a una instancia de pickable_object.tscn (script con @tool).
-@export var item_mesh: Mesh
+@export var dimensions: Vector2i = Vector2i(1, 1)
+## Representación visual del objeto en el mundo: un Mesh suelto (modelo
+## importado .obj/.fbx) o una PackedScene completa (con jerarquía, materiales,
+## luces, etc.). Al soltarlo, PickableItem instancia la escena o vuelca la malla
+## en su hijo "Malla"; para decorarla se puede asignar el descriptor a una
+## instancia de pickable_object.tscn en el editor (script con @tool).
+@export_custom(PROPERTY_HINT_RESOURCE_TYPE, "Mesh,PackedScene")
+var item_mesh: Resource
 ## Plantilla de contenedor (mochila, bolso). null = no es contenedor.
 ## Cada ItemInstance recibe su PROPIA copia.
 @export var container_capability: InventoryModel
@@ -74,15 +76,35 @@ func ensure_icon(host: Node) -> void:
 	_icon_requesting = true
 	var creator: Variant = ICON_CREATOR.instantiate()
 	host.add_child(creator)
-	# Malla temporal con el mismo look que tendrá en el mundo (decorar_malla).
-	var malla: MeshInstance3D = MeshInstance3D.new()
-	malla.mesh = item_mesh
-	decorar_malla(malla)
-	var generated: Texture2D = await creator.create_texture(malla)
+	# Representación temporal con el mismo look que tendrá en el mundo.
+	var raiz: Node3D = null
+	if item_mesh is PackedScene:
+		raiz = (item_mesh as PackedScene).instantiate() as Node3D
+	elif item_mesh is Mesh:
+		var malla: MeshInstance3D = MeshInstance3D.new()
+		malla.mesh = item_mesh as Mesh
+		raiz = malla
+	if raiz == null:
+		push_warning("ItemDescriptor.ensure_icon: item_mesh de '%s' no es Mesh ni PackedScene." % item_name)
+		creator.queue_free()
+		_icon_requesting = false
+		icon_ready.emit()
+		return
+	_decorar_mallas(raiz)
+	var generated: Texture2D = await creator.create_texture(raiz)
 	if generated != null:
 		_auto_icon = generated
 	_icon_requesting = false
 	icon_ready.emit()
+
+
+## Aplica decorar_malla() a todas las MeshInstance3D del subárbol (una
+## PackedScene puede tener varias).
+func _decorar_mallas(nodo: Node) -> void:
+	if nodo is MeshInstance3D:
+		decorar_malla(nodo as MeshInstance3D)
+	for hijo in nodo.get_children():
+		_decorar_mallas(hijo)
 
 
 ## Hook de decoración: cada tipo de objeto puede darle un look propio a la

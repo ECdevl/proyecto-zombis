@@ -16,9 +16,6 @@ normal_enabled = true
 normal_texture = ExtResource("2_44b8w")
 billboard_mode = 3
 billboard_keep_scale = true
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
 stencil_flags = 2
 
 [sub_resource type="Curve" id="Curve_44b8w"]

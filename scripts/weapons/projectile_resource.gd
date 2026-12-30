@@ -25,6 +25,7 @@ var range: float = 100
 var knockback : float = 20.0
 var _ray_end : Vector3  # punto final del raycast (sirve cuando no choca)
 
+var impacted_with : Node3D
 
 func set_projectile(proj_damage:float,proj_range:float,proj_knockback:float = 20.0) -> void:
 	damage = proj_damage
@@ -57,12 +58,13 @@ func _apply_hit(collider: Object, hit_pos: Vector3, hit_normal: Vector3 = Vector
 
 	if hitbox == null:
 		return
+	impacted_with = hitbox
 	if hitbox.owner is Zombie:
 		var zombie := hitbox.owner as Zombie
-		var exit_dir: Vector3 = _attacker().global_position.direction_to(hit_pos)
+		var exit_dir: Vector3 = self.global_position.direction_to(hit_pos)
 		var bone := hitbox.get_parent() as Node3D
 		_spawn_bullet_hole_on_bone(bone, hit_pos, -exit_dir)
-		zombie.health_component.hurt(_damage_for(hitbox),{"who":hitbox,"attacker":_attacker(),"hit_pos":hit_pos,"impulse":exit_dir,"force":knockback})
+		zombie.health_component.hurt(_damage_for(hitbox),self)
 		if _attacker() is Player:
 			_attacker().attacked_close.emit()
 			

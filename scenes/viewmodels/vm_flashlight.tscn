@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://dobjhwpetn6b1"]
+
+[ext_resource type="PackedScene" uid="uid://di8nrobsvser" path="res://assets/models/item/viewmodels/vm_flashlight.glb" id="1_glb"]
+[ext_resource type="Script" uid="uid://drwrbs38n875u" path="res://scripts/viewmodels/held_viewmodel.gd" id="1_tn0wo"]
+[ext_resource type="Script" uid="uid://cnu1atdbku856" path="res://scripts/light_component.gd" id="2_tn0wo"]
+
+[node name="vm_flashlight" unique_id=1598220756 node_paths=PackedStringArray("light") instance=ExtResource("1_glb")]
+script = ExtResource("1_tn0wo")
+light = NodePath("rig/Skeleton3D/hand_left/Light")
+
+[node name="Skeleton3D" parent="rig" parent_id_path=PackedInt32Array(60700548) index="0" unique_id=707183305]
+bones/0/position = Vector3(0.2026031, -0.011141002, 0.23413256)
+bones/0/rotation = Quaternion(0.00095080596, -0.9771653, 0.044141974, -0.20784308)
+bones/1/position = Vector3(-0.355911, -0.62553966, -0.08020999)
+bones/1/rotation = Quaternion(-0.05944535, 0.059783433, 0.9923101, 0.090625964)
+bones/2/position = Vector3(0.25678524, -0.36299136, -0.31902158)
+bones/2/rotation = Quaternion(0.4226838, 0.027051453, 0.90356886, -0.06457511)
+bones/6/position = Vector3(0.20538533, -0.0039831996, 0.0040155575)
+bones/6/rotation = Quaternion(0.06695033, 0.056027006, 0.99615973, -0.0066638202)
+bones/7/rotation = Quaternion(0.06291369, 0.46575016, 0.8817127, -0.041247074)
+bones/8/rotation = Quaternion(-0.068745054, 0.86882406, -0.45231894, 0.18927911)
+bones/10/rotation = Quaternion(0.34675723, -0.1352934, 0.62003464, 0.6906608)
+bones/11/rotation = Quaternion(0.12869826, 0.024570754, 0.5874232, 0.7986032)
+bones/12/rotation = Quaternion(8.145637e-08, 9.841189e-08, 1.8916923e-07, 1)
+bones/13/rotation = Quaternion(0.20150812, 0.9061056, 0.34664625, -0.13492055)
+bones/16/position = Vector3(-0.20587714, -0.0039831996, 0.0040155947)
+bones/16/rotation = Quaternion(-0.008792099, -0.08455916, 0.9889609, 0.12136281)
+bones/17/rotation = Quaternion(-0.00059100287, 0.993165, 0.01141873, 0.11615765)
+bones/18/rotation = Quaternion(0.018721132, 0.9752755, -0.12733257, -0.17964853)
+bones/19/rotation = Quaternion(-0.14270575, 0.96724945, 0.20108521, -0.06023601)
+bones/20/rotation = Quaternion(0.28051248, -0.02012065, -0.03295087, 0.9590736)
+bones/21/rotation = Quaternion(-0.0012720729, -1.3650584e-08, 0.013770305, 0.9999044)
+bones/22/rotation = Quaternion(3.6805996e-08, 1.1454814e-07, 2.8325286e-07, 1)
+
+[node name="Light" type="SpotLight3D" parent="rig/Skeleton3D/hand_left" parent_id_path=PackedInt32Array(1596297805) index="1" unique_id=74346927]
+transform = Transform3D(0.91519105, -0.07058564, 0.3967904, -0.03775578, 0.9651973, 0.25878343, -0.4012473, -0.25181758, 0.8806749, -0.0030458868, 0.060456466, -0.13326037)
+script = ExtResource("2_tn0wo")
+metadata/_custom_type_script = "uid://cnu1atdbku856"
+
+[node name="AnimationPlayer" parent="." index="2" unique_id=945833623]
+autoplay = &"draw"

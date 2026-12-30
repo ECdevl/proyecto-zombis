@@ -43,7 +43,7 @@ var weapon_AP : AnimationPlayer
 @onready var ads_controller: ADSController = %ADSController
 
 @onready var yaw         : Node3D        = %Yaw
-@onready var camera_rig  : NeckCameraRig = %CameraRig
+
 @onready var pitch       : Node3D        = %Pitch
 @onready var camera      : Camera3D      = %Camera3D
 
@@ -56,13 +56,12 @@ var weapon_AP : AnimationPlayer
 @onready var view_punch: ViewPunch = %ViewPunch
 
 @onready var weapon_controller: WeaponController = %WeaponController
-@onready var flashlight_controller: FlashlightController = %FlashlightController
+
+var flashlight_controller: FlashlightController
+@onready var held_viewmodel_controller: HeldViewmodelController = %HeldViewmodelController
 
 var current_viewmodel: Node3D
 var viewmodel_ap: AnimationPlayer
-var viewmodel_animation_tree: AnimationTree
-var viewmodel_animator: ViewmodelAnimator = null
-var viewmodel_playback: AnimationNodeStateMachinePlayback
 
 
 var arms_ap: AnimationPlayer
@@ -87,7 +86,7 @@ var speed : float = 3.0
 @onready var ui: UI = %UI
 
 func _ready() -> void:
-	health_component = health_component.duplicate()
+
 	health_component.hurted.connect(hurted)
 	health_component.death.connect(die)
 	if player_needs:
@@ -98,9 +97,11 @@ func _ready() -> void:
 	arms_mesh = armsy.find_child("PiernaIzquierda",true,false)
 	arms_animator.setup(animation_tree, arms_ap)
 	playback = arms_animator.playback
+	flashlight_controller = FlashlightController.new()
+	add_child(flashlight_controller)
+	flashlight_controller.setup(self)
 	assert(camera.get_parent() == pitch, "Camera needs to be a child of pitch")
-	assert(pitch.get_parent() == camera_rig, "Pitch needs to be a child of CameraRig")
-	assert(camera_rig.get_parent() == yaw, "CameraRig needs to be a child of yaw")
+	
 	assert(yaw.get_parent() == self, "Yaw needs to be a child of this CharacterBody3D")
 	camera_sensitivity = camera_sensitivity / 1000
 	speed = walk_speed
@@ -183,9 +184,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if is_input_locked():
 		return
 	__camera_input(event)
-	if event.is_action_pressed("toggle_flashlight"):
-		if flashlight_controller:
-			flashlight_controller.toggle_flashlight()
 	if event.is_action_pressed("use"):
 		var object
 		if look_at_component.is_colliding():
@@ -286,8 +284,6 @@ func drop_item(item: ItemInstance) -> void:
 	if not %normal.can_transition:
 		inventory.add_anywhere(item)
 		return
-	if item.descriptor.item_mesh == null and item.descriptor.has_method("ensure_item_mesh"):
-		item.descriptor.ensure_item_mesh()
 	if item.descriptor.item_mesh == null:
 		push_warning("drop_item: '%s' no tiene item_mesh." % item.descriptor.item_name)
 		inventory.add_anywhere(item)
@@ -304,11 +300,10 @@ func drop_item(item: ItemInstance) -> void:
 
 
 func equip_weapon(resource:EquippableDescriptor) -> void:
+
 	if resource == get_current_weapon():
 		return
 	weapon_changed.emit(resource)
-
-
 
 func get_current_weapon() -> EquippableDescriptor:
 	return weapon_controller.current_weapon

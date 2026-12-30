@@ -6,10 +6,11 @@ class_name PickableItem extends RigidBody3D
 ##   raíz RigidBody3D (capa 2, mask 7) + hijo "Malla" (MeshInstance3D) +
 ##   hijo "Colision" (CollisionShape3D) + "AreaInteraccion" (Area3D, capa 2).
 ## Al soltar, Player.drop_item() instancia SIEMPRE esta escena; el descriptor
-## solo aporta el mesh (ItemDescriptor.item_mesh: Mesh).
+## aporta item_mesh, que puede ser un Mesh suelto o una PackedScene completa
+## (instanciada como hijo de "Malla", conservando jerarquía y materiales).
 ##
-## Script con @tool: al asignar el descriptor en el EDITOR se ve el mesh en el
-## hijo "Malla", que puede rotarse/posicionarse/escalarme para decorar; la
+## Script con @tool: al asignar el descriptor en el EDITOR se ve el objeto en el
+## hijo "Malla", que puede rotarse/posicionarse/escalarse para decorar; la
 ## colisión convexa se recalcula sola y sigue la transformación de la malla.
 ##
 ## Ciclo de vida en el juego:
@@ -32,20 +33,20 @@ class_name PickableItem extends RigidBody3D
 ## asigna, _ready lo crea a partir del descriptor.
 var item: ItemInstance
 
-## Última malla volcada en "Colision": evita regenerar el casco convexo
-## (una operación cara) en cada frame del editor.
-var _mesh_en_colision: Mesh
+## Instancia de PackedScene montada bajo "Malla" (null si item_mesh es Mesh).
+var _escena_instanciada: Node
 
-## Transformación de "Malla" ya horneada en el casco: si el usuario mueve o
-## escala la malla en el editor, hay que regenerar los puntos.
-var _transform_en_colision: Transform3D = Transform3D.IDENTITY
+## Firma visual de la última colisión generada: [transform de Malla, mesh de
+## Malla, lista de [transform hasta la raíz, mesh]]. Evita reconstruir el casco
+## convexo (operación cara) en cada frame del editor cuando nada cambió.
+var _firma_colision: Array = []
 
 
 func _ready() -> void:
 	# El setter pudo correr antes de que existieran los hijos: reaplica acá.
 	_aplicar_descriptor()
 	if Engine.is_editor_hint():
-		return  # en el editor solo interesa el preview del mesh
+		return  # en el editor solo interesa el preview del objeto
 	if item == null:
 		if item_descriptor == null:
 			push_warning("PickableItem '%s': sin item_descriptor y sin item; se descarta." % name)
@@ -70,70 +71,104 @@ func launch(velocity: Vector3) -> void:
 
 
 ## Solo en el editor: la colisión sigue al hijo "Malla", de modo que decorar
-## el mesh a mano (rotarlo, posicionarlo) mantiene el collider donde se ve.
+## el objeto a mano (rotarlo, posicionarlo) mantiene el collider donde se ve.
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		_sincronizar_colision()
 
 
-## Vuelca el mesh del descriptor en el hijo "Malla", deja que el descriptor lo
-## decore (p. ej. el color propio de la ropa) y regenera la colisión convexa.
-## Sin descriptor no hay mesh propio: si "Malla" tampoco tiene uno, la
-## colisión se borra (nunca debe quedar un casco ajeno sin malla visible).
+## Monta el objeto del descriptor en "Malla": instancia la PackedScene como
+## hija o asigna el Mesh directamente. Luego aplica decorar_malla() a todas las
+## mallas del subárbol y regenera la colisión convexa.
+## Sin descriptor (o sin item_mesh) no hay forma visible: la colisión se borra.
 func _aplicar_descriptor() -> void:
-	var malla := get_node_or_null(^"Malla") as MeshInstance3D
-
+	var malla: MeshInstance3D = get_node_or_null(^"Malla") as MeshInstance3D
 	if malla == null:
 		return  # los hijos aún no existen: _ready lo reintenta
-	if item_descriptor == null:
-		_sincronizar_colision()
-		return
-	malla.mesh = item_descriptor.item_mesh
-	item_descriptor.decorar_malla(malla)
+	if _escena_instanciada != null:
+		if is_instance_valid(_escena_instanciada):
+			malla.remove_child(_escena_instanciada)
+			_escena_instanciada.free()
+		_escena_instanciada = null
+	malla.mesh = null
+	if item_descriptor != null:
+		
+		var recurso: Resource = item_descriptor.item_mesh
+		if recurso is PackedScene:
+			var instancia: Node = (recurso as PackedScene).instantiate()
+			if instancia is Node3D:
+				malla.add_child(instancia)
+				_escena_instanciada = instancia
+				if item_descriptor is FlashlightDescriptor:
+					var light : LightComponent = _escena_instanciada.find_child("LightComponent")
+					if light:
+						
+						light.set_enabled(item_descriptor.is_light_on)
+						print_debug(light.enabled)
+			else:
+				push_warning("PickableItem: item_mesh de '%s' no instancia un Node3D." % item_descriptor.item_name)
+				instancia.free()
+		elif recurso is Mesh:
+			malla.mesh = recurso as Mesh
+		elif recurso != null:
+			push_warning("PickableItem: item_mesh de '%s' no es Mesh ni PackedScene." % item_descriptor.item_name)
+		
+		_decorar_mallas(malla)
 	_sincronizar_colision()
 
 
-## Colisión convexa derivada de la malla: la forma REAL del objeto (un casco
-## convexo con su silueta), no una caja genérica. El casco sale en el espacio
-## local de la malla, así que su transformación (rotación, posición y escala)
-## se HORNEA en los puntos y "Colision" queda con transformación identidad:
-## Godot no soporta escalar cuerpos ni formas de colisión (docs oficiales >
-## Troubleshooting physics issues), y una escala en el nodo rompe la física.
+## Aplica el hook de decoración del descriptor a cada MeshInstance3D presente.
+func _decorar_mallas(nodo: Node) -> void:
+	if item_descriptor != null and nodo is MeshInstance3D:
+		item_descriptor.decorar_malla(nodo as MeshInstance3D)
+	for hijo in nodo.get_children():
+		_decorar_mallas(hijo)
+
+
+## Colisión convexa derivada de todas las mallas del objeto: la forma REAL
+## (un casco convexo con su silueta), no una caja genérica. Las transformaciones
+## de "Malla" y de cada malla se HORNEAN en los puntos y "Colision" queda con
+## transformación identidad: Godot no soporta escalar cuerpos ni formas de
+## colisión (docs oficiales > Troubleshooting physics issues).
 func _sincronizar_colision() -> void:
-	var malla := get_node_or_null(^"Malla") as MeshInstance3D
-	var colision := get_node_or_null(^"Colision") as CollisionShape3D
+	var malla: MeshInstance3D = get_node_or_null(^"Malla") as MeshInstance3D
+	var colision: CollisionShape3D = get_node_or_null(^"Colision") as CollisionShape3D
 	if malla == null or colision == null:
 		return
-	if malla.mesh == null:
-		# Sin mesh no hay forma que derivar: borra la que quede (p. ej. el
-		# casco horneado que el prefab traía) para no dar colisión a un
-		# objeto invisible.
+	var mallas: Array = []
+	_recoger_mallas(malla, Transform3D.IDENTITY, mallas)
+	var firma: Array = [malla.transform, malla.mesh, mallas]
+	if firma == _firma_colision:
+		return  # nada cambió desde la última sincronización
+	_firma_colision = firma
+	colision.transform = Transform3D.IDENTITY
+	var puntos: PackedVector3Array = []
+	for entrada in mallas:
+		var t: Transform3D = entrada[0]
+		var m: Mesh = entrada[1]
+		var casco: Shape3D = m.create_convex_shape(false, false)
+		if casco is ConvexPolygonShape3D:
+			# Hull(A ∪ B) = Hull(Hull(A) ∪ Hull(B)): basta reunir los vértices
+			# de cada casco ya transformados al espacio local del RigidBody3D.
+			puntos.append_array(t * (casco as ConvexPolygonShape3D).points)
+	if puntos.is_empty():
 		if colision.shape != null:
 			colision.shape = null
-			_mesh_en_colision = null
-			_transform_en_colision = Transform3D.IDENTITY
 		return
-	if colision.shape != null and _mesh_en_colision == malla.mesh \
-			and _transform_en_colision == malla.transform:
-		return  # nada cambió desde la última sincronización
-	_mesh_en_colision = malla.mesh
-	_transform_en_colision = malla.transform
-	colision.transform = Transform3D.IDENTITY
-	colision.shape = _casco_de_malla(malla)
+	var union: ConvexPolygonShape3D = ConvexPolygonShape3D.new()
+	union.points = puntos
+	colision.shape = union
 
 
-## Casco convexo de la malla con su transformación horneada en los puntos
-## (ver _sincronizar_colision): la forma vive en el espacio local de "Malla"
-## sin necesidad de escalar el nodo "Colision".
-func _casco_de_malla(malla: MeshInstance3D) -> Shape3D:
-	var forma := malla.mesh.create_convex_shape(false, false)
-	if forma is ConvexPolygonShape3D:
-		var puntos := (forma as ConvexPolygonShape3D).points
-		var horneados: PackedVector3Array = []
-		horneados.resize(puntos.size())
-		for i in puntos.size():
-			horneados[i] = malla.transform * puntos[i]
-		var casco := ConvexPolygonShape3D.new()
-		casco.points = horneados
-		return casco
-	return forma
+## Recolecta [transform acumulada hasta la raíz, mesh] de cada MeshInstance3D
+## bajo nodo. La transformación de "Malla" se aplica una sola vez al empezar.
+func _recoger_mallas(nodo: Node, t_padre: Transform3D, salida: Array) -> void:
+	var t: Transform3D = t_padre
+	if nodo is Node3D:
+		t = t_padre * (nodo as Node3D).transform
+	if nodo is MeshInstance3D:
+		var malla: MeshInstance3D = nodo as MeshInstance3D
+		if malla.mesh != null:
+			salida.append([t, malla.mesh])
+	for hijo in nodo.get_children():
+		_recoger_mallas(hijo, t, salida)

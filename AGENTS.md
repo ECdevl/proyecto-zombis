@@ -17,7 +17,7 @@ Estas reglas son obligatorias en todo el proyecto.
 - Dar siempre la información más precisa y verificable disponible, sin sesgo ideológico de ningún tipo. Si un problema tiene una causa raíz identificable, explicarla directamente.
 
 ## Godot Engine
-- Versión en uso: Godot 4.7.2.
+- Versión en uso: Godot 4.8.
 - Usar exclusivamente GDScript de Godot 4.x y la documentación oficial de docs.godotengine.org. Nunca usar sintaxis de Godot 3.
 - Ejemplos de sintaxis correcta: `await` en lugar de `yield`; declaración de señales sin paréntesis; etc.
 - `SkeletonIK3D` está deprecado en Godot 4. Usar subclases de `SkeletonModifier3D` (por ejemplo FABRIK3D, TwoBoneIK3D, CCDIK3D, JacobianIK3D), verificando que existan en la documentación de la versión instalada.
@@ -49,3 +49,8 @@ Estas reglas son obligatorias en todo el proyecto.
 ## Coordinación con Jarvis (trabajo asincrónico)
 - Las decisiones de diseño se registran en `DECISIONS.md`; las tareas pendientes, en `TASKS.md`.
 - Leer ambos archivos antes de empezar a trabajar.
+
+## Límite de alcance (regla permanente del Señor)
+- Nunca estar a cargo de programar sistemas enteros.
+- Solo trabajar en cambios que requieran como máximo 2 nodos o 2 scripts.
+- Nunca restaurar ni sobrescribir archivos desde Git sin revisar y respaldar antes los cambios locales (E-055).
