@@ -4,8 +4,7 @@ extends PlayerState
 
 func enter(previous_state_path: String, data := {}) -> void:
 	player.body_at_playback.travel("prone")
-	player.speed = player.crouch_speed 
-	player.yaw.position = Vector3(0,player.CAM_HEIGHT_PRONE,0)
+	player.speed = player.crouch_speed
 	player.collision_prone.disabled = false
 	player.collision_standing.disabled = true
 	player.collision_crouched.disabled = true
@@ -20,8 +19,7 @@ func physics_update(_delta: float) -> void:
 			finished.emit("idle")
 
 func exit(next_state_path:String) -> void:
-	if next_state_path != "prone" or next_state_path != "crouch":
-		player.yaw.position = Vector3(0.0,1.0,0.0)
+	if next_state_path != "prone" and next_state_path != "crouch":
 		player.collision_standing.disabled = false
 		player.collision_crouched.disabled =true
 		player.collision_prone.disabled = true

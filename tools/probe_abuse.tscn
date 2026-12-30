@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dxivxdsfg6fl3"]
+
+[ext_resource type="Script" uid="uid://dnlad2umfobqr" path="res://tools/probe_abuse.gd" id="1_probe"]
+
+[node name="ProbeAbuse" type="Node3D" unique_id=1364288893]
+script = ExtResource("1_probe")

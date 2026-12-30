@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://desjayqtv12h4" path="res://scripts/components/health_component.gd" id="2_7hnfa"]
 [ext_resource type="PackedScene" uid="uid://b6yx4t3533rra" path="res://assets/models/zombies/zombie_rig.glb" id="3_v35a5"]
 [ext_resource type="Script" uid="uid://bdvwfusieb1kp" path="res://scripts/state_machine/core/state_machine.gd" id="4_56gko"]
+[ext_resource type="Script" uid="uid://c6khwrstnhgrd" path="res://addons/dropin_ragdoll/dropin_ragdoll.gd" id="4_d60nx"]
 [ext_resource type="Script" uid="uid://hpdgo7cuj3h8" path="res://scripts/zombie/vision.gd" id="4_v35a5"]
 [ext_resource type="Script" uid="uid://3jhhhh6gtm5s" path="res://scripts/zombie/states/idle.gd" id="5_2prmj"]
 [ext_resource type="Script" uid="uid://b82jcohm7o5e" path="res://scripts/zombie/states/chase.gd" id="6_gqrt2"]
@@ -12,47 +13,70 @@
 [ext_resource type="Script" uid="uid://nnu3p5xkx6sy" path="res://scripts/zombie/states/stun.gd" id="9_dvdev"]
 [ext_resource type="Script" uid="uid://cuv6k30p31ps" path="res://scripts/zombie/states/grab.gd" id="10_jggds"]
 [ext_resource type="Script" uid="uid://45xjwpxjm2ot" path="res://scripts/zombie/ragdoll_component.gd" id="11_dvdev"]
-[ext_resource type="Script" uid="uid://c1canvyiptr71" path="res://scripts/zombie/hit_reaction_component.gd" id="13_txc5v"]
+[ext_resource type="Script" uid="uid://bglyakr1ojl3p" path="res://scripts/zombie/states/recover.gd" id="11_txc5v"]
+[ext_resource type="Script" uid="uid://ddxwux0khplek" path="res://scripts/zombie/states/hurt.gd" id="13_j7imv"]
+[ext_resource type="Script" uid="uid://dgbtlb35u6pgj" path="res://scripts/zombie/states/turn.gd" id="14_trn1"]
+[ext_resource type="AudioStream" uid="uid://b0q7j87r5v7xx" path="res://assets/sounds/DeathMale05.wav" id="17_gvvfo"]
+[ext_resource type="AudioStream" uid="uid://clcejjc5k7v0v" path="res://assets/sounds/DeathMale08.wav" id="18_vie1j"]
+[ext_resource type="AudioStream" uid="uid://cnqxsbk310li8" path="res://assets/sounds/DeathMale12.wav" id="19_xcauf"]
+[ext_resource type="AudioStream" uid="uid://bufd46mo6u712" path="res://assets/sounds/ActiveMale01.wav" id="20_jr12g"]
+[ext_resource type="AudioStream" uid="uid://i755y1gb4cp4" path="res://assets/sounds/ActiveMale02.wav" id="21_w6wyr"]
+[ext_resource type="AudioStream" uid="uid://cmshbgi0oq6fu" path="res://assets/sounds/ActiveMale03.wav" id="22_x3rih"]
+[ext_resource type="AudioStream" uid="uid://ca0olebc8hdce" path="res://assets/sounds/ActiveMale04.wav" id="23_cwcu1"]
+[ext_resource type="AudioStream" uid="uid://cpo77d8piutsw" path="res://assets/sounds/ActiveMale08.wav" id="24_ocred"]
+[ext_resource type="AudioStream" uid="uid://dl2d2i8rw8rip" path="res://assets/sounds/PainMale02.wav" id="25_n7tls"]
+[ext_resource type="AudioStream" uid="uid://i6bgj0rrqovy" path="res://assets/sounds/PainMale03.wav" id="26_tvtx3"]
+[ext_resource type="AudioStream" uid="uid://cckugt61jrudm" path="res://assets/sounds/PainMale04.wav" id="27_btx7x"]
+[ext_resource type="AudioStream" uid="uid://dr8yyl8rx22mf" path="res://assets/sounds/PainMale05.wav" id="28_wlhaj"]
+[ext_resource type="AudioStream" uid="uid://cx4u02q8ujann" path="res://assets/sounds/PainMale06.wav" id="29_c3lt2"]
+[ext_resource type="AudioStream" uid="uid://b757qm1huda41" path="res://assets/sounds/PainMale01.wav" id="30_wbma3"]
+[ext_resource type="AudioStream" uid="uid://cq60llrj7e5m1" path="res://assets/sounds/AttackMale01.wav" id="31_4r62u"]
+[ext_resource type="AudioStream" uid="uid://c0whgxe6vp1w" path="res://assets/sounds/AttackMale04.wav" id="32_d60nx"]
+[ext_resource type="AudioStream" uid="uid://bk4q8tdg7q1ur" path="res://assets/sounds/AttackMale05.wav" id="33_xulik"]
+[ext_resource type="AudioStream" uid="uid://br3156sdtpbnf" path="res://assets/sounds/AttackMale07.wav" id="34_i0b4i"]
+[ext_resource type="AudioStream" uid="uid://fui14pff60kp" path="res://assets/sounds/AttackMale06.wav" id="35_u70kg"]
+[ext_resource type="AudioStream" uid="uid://dtarcn7ptl787" path="res://assets/sounds/AttackMale02.wav" id="36_wgmxp"]
+[ext_resource type="AudioStream" uid="uid://dyopm86mqpqun" path="res://assets/sounds/AttackMale13.wav" id="37_g543o"]
+[ext_resource type="AudioStream" uid="uid://c02nctklkn8cg" path="res://assets/sounds/ActiveMaleScreamerLoop.wav" id="39_i0b4i"]
 
-[sub_resource type="Resource" id="Resource_ovih0"]
-script = ExtResource("2_7hnfa")
-current_health = 10.0
-metadata/_custom_type_script = "uid://desjayqtv12h4"
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_jggds"]
-size = Vector3(0.27240536, 0.13222371, 0.13620268)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_j7imv"]
-size = Vector3(0.24516483, 0.19924836, 0.13484065)
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yl6xi"]
-radius = 0.015457758
-height = 0.040915515
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_m166t"]
-radius = 0.056039076
-height = 0.25472307
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_eglba"]
-radius = 0.054768343
-height = 0.2738417
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_gvvfo"]
-size = Vector3(0.07613067, 0.12688446, 0.038065337)
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_vie1j"]
-radius = 0.1030791
-height = 0.46854138
-
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xcauf"]
-radius = 0.06904349
-height = 0.38357493
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_565wg"]
-size = Vector3(0.08630436, 0.15342997, 0.047946867)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2rjyo"]
+albedo_color = Color(0.20392157, 1, 0, 1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_7swl1"]
 size = Vector3(0.506958, 1.6259155, 0.45825195)
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_x3rih"]
+animation = &"grabbing"
+
+[sub_resource type="AnimationNodeTimeScale" id="AnimationNodeTimeScale_txc5v"]
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_jggds"]
+filter_enabled = true
+filters = ["rig/Skeleton3D:chest", "rig/Skeleton3D:f_middle.01.L", "rig/Skeleton3D:forearm_left", "rig/Skeleton3D:forearm_right", "rig/Skeleton3D:hand_left", "rig/Skeleton3D:hand_right", "rig/Skeleton3D:spine", "rig/Skeleton3D:thumb.01.L", "rig/Skeleton3D:upper_arm_left", "rig/Skeleton3D:upper_arm_right"]
+fadein_time = 0.1
+fadeout_time = 0.2
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_565wg"]
+animation = &"attack1"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_25ber"]
+animation = &"attack2"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_jr12g"]
+animation = &"attack3"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_x3rih"]
+blend_mode = 1
+blend_point_0/node = SubResource("AnimationNodeAnimation_565wg")
+blend_point_0/pos = Vector2(0, 1)
+blend_point_0/name = &"attack1"
+blend_point_1/node = SubResource("AnimationNodeAnimation_25ber")
+blend_point_1/pos = Vector2(1, 0)
+blend_point_1/name = &"attack2"
+blend_point_2/node = SubResource("AnimationNodeAnimation_jr12g")
+blend_point_2/pos = Vector2(-1, 0)
+blend_point_2/name = &"attack3"
+triangles = PackedInt32Array(0, 1, 2)
 
 [sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_56gko"]
 filter_enabled = true
@@ -84,6 +108,13 @@ blend_point_2/name = &"flinch2"
 blend_point_3/node = SubResource("AnimationNodeAnimation_yl6xi")
 blend_point_3/pos = Vector2(-1, 0)
 blend_point_3/name = &"flinch3"
+triangles = PackedInt32Array(0, 1, 2, 0, 2, 3)
+
+[sub_resource type="AnimationNodeOneShot" id="AnimationNodeOneShot_txc5v"]
+filter_enabled = true
+filters = ["rig/Skeleton3D:chest", "rig/Skeleton3D:f_middle.01.L", "rig/Skeleton3D:forearm_left", "rig/Skeleton3D:forearm_right", "rig/Skeleton3D:hand_left", "rig/Skeleton3D:hand_right", "rig/Skeleton3D:head", "rig/Skeleton3D:neck", "rig/Skeleton3D:shoulder_left", "rig/Skeleton3D:shoulder_right", "rig/Skeleton3D:spine", "rig/Skeleton3D:thumb.01.L", "rig/Skeleton3D:upper_arm_left", "rig/Skeleton3D:upper_arm_right"]
+fadein_time = 0.2
+fadeout_time = 0.1
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_dvdev"]
 animation = &"awake_down"
@@ -97,6 +128,35 @@ animation = &"grab"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_xcauf"]
 animation = &"grab_start"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_w6wyr"]
+animation = &"melee_hit_down"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_cwcu1"]
+animation = &"melee_hit_up"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_ocred"]
+animation = &"melee_hit_left1"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_i8aj6"]
+animation = &"melee_hit_right2"
+
+[sub_resource type="AnimationNodeBlendSpace2D" id="AnimationNodeBlendSpace2D_n7tls"]
+blend_mode = 1
+sync_mode = 2
+blend_point_0/node = SubResource("AnimationNodeAnimation_w6wyr")
+blend_point_0/pos = Vector2(0, -1)
+blend_point_0/name = &"melee_hit_down"
+blend_point_1/node = SubResource("AnimationNodeAnimation_cwcu1")
+blend_point_1/pos = Vector2(0, 1)
+blend_point_1/name = &"melee_hit_up"
+blend_point_2/node = SubResource("AnimationNodeAnimation_ocred")
+blend_point_2/pos = Vector2(-1, 0)
+blend_point_2/name = &"melee_hit_left1"
+blend_point_3/node = SubResource("AnimationNodeAnimation_i8aj6")
+blend_point_3/pos = Vector2(1, 0)
+blend_point_3/name = &"melee_hit_right2"
+triangles = PackedInt32Array(0, 1, 2, 0, 1, 3)
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_2prmj"]
 animation = &"idle1"
 
@@ -109,6 +169,12 @@ animation = &"stumble_back"
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_153hn"]
 animation = &"stumble_forward"
 
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_stleft"]
+animation = &"stumble_left"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_stright"]
+animation = &"stumble_right"
+
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_m166t"]
 animation = &"stun"
 
@@ -117,6 +183,9 @@ animation = &"stun_loop"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_gvvfo"]
 animation = &"stun_recover"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_turn"]
+animation = &"turn_around1"
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_v35a5"]
 animation = &"walk"
@@ -179,8 +248,40 @@ switch_mode = 1
 xfade_time = 0.2
 switch_mode = 1
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_sln_i1"]
+xfade_time = 0.5
+switch_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_sln_i2"]
+xfade_time = 0.5
+switch_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_srn_i1"]
+xfade_time = 0.5
+switch_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_srn_i2"]
+xfade_time = 0.2
+switch_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_i1_sln"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_i1_srn"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_i2_sln"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_i2_srn"]
+xfade_time = 0.2
+switch_mode = 1
+
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_565wg"]
-xfade_time = 1.0
+xfade_time = 1.5
 switch_mode = 2
 advance_mode = 2
 
@@ -215,15 +316,78 @@ switch_mode = 1
 [sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_n7tls"]
 switch_mode = 1
 
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_tvtx3"]
+xfade_time = 0.5
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_btx7x"]
+xfade_time = 0.5
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_wlhaj"]
+xfade_time = 0.2
+switch_mode = 2
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_c3lt2"]
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_i1_turn"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_i2_turn"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_walk_turn"]
+xfade_time = 0.45
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_hurt_turn"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_stunrec_turn"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_stumb_turn"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_stumf_turn"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_stuml_turn"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_stumr_turn"]
+xfade_time = 0.2
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_turn_walk"]
+xfade_time = 0.45
+switch_mode = 1
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_turn_i1"]
+xfade_time = 0.1
+switch_mode = 2
+advance_mode = 2
+
 [sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_a1fd2"]
 states/awake_down/node = SubResource("AnimationNodeAnimation_dvdev")
 states/awake_down/position = Vector2(211.88, -57)
 states/awake_up/node = SubResource("AnimationNodeAnimation_jggds")
-states/awake_up/position = Vector2(360.88, -15)
+states/awake_up/position = Vector2(360.88, -13)
 states/grab/node = SubResource("AnimationNodeAnimation_vie1j")
 states/grab/position = Vector2(-38.2381, -72.748535)
 states/grab_start/node = SubResource("AnimationNodeAnimation_xcauf")
 states/grab_start/position = Vector2(-160.2381, -72.748535)
+states/hurt_blend/node = SubResource("AnimationNodeBlendSpace2D_n7tls")
+states/hurt_blend/position = Vector2(571.86115, 272.25146)
 states/idle1/node = SubResource("AnimationNodeAnimation_2prmj")
 states/idle1/position = Vector2(345, 172)
 states/idle2/node = SubResource("AnimationNodeAnimation_gqrt2")
@@ -232,25 +396,42 @@ states/stumble_back/node = SubResource("AnimationNodeAnimation_rmmfx")
 states/stumble_back/position = Vector2(159, 290)
 states/stumble_forward/node = SubResource("AnimationNodeAnimation_153hn")
 states/stumble_forward/position = Vector2(595, -18)
+states/stumble_left/node = SubResource("AnimationNodeAnimation_stleft")
+states/stumble_left/position = Vector2(388, 383)
+states/stumble_right/node = SubResource("AnimationNodeAnimation_stright")
+states/stumble_right/position = Vector2(670, 189)
 states/stun/node = SubResource("AnimationNodeAnimation_m166t")
 states/stun/position = Vector2(62.7619, 211.25146)
 states/stun_loop/node = SubResource("AnimationNodeAnimation_eglba")
 states/stun_loop/position = Vector2(-47.2381, 155.25146)
 states/stun_recover/node = SubResource("AnimationNodeAnimation_gvvfo")
 states/stun_recover/position = Vector2(-38.2381, 59.251465)
+states/turn_around1/node = SubResource("AnimationNodeAnimation_turn")
+states/turn_around1/position = Vector2(764, 59.251465)
 states/walk/node = SubResource("AnimationNodeAnimation_v35a5")
 states/walk/position = Vector2(479, 122)
-transitions = ["Start", "idle2", SubResource("AnimationNodeStateMachineTransition_7swl1"), "Start", "idle1", SubResource("AnimationNodeStateMachineTransition_rmmfx"), "idle1", "walk", SubResource("AnimationNodeStateMachineTransition_153hn"), "idle2", "walk", SubResource("AnimationNodeStateMachineTransition_dvdev"), "walk", "idle2", SubResource("AnimationNodeStateMachineTransition_jggds"), "walk", "idle1", SubResource("AnimationNodeStateMachineTransition_txc5v"), "stumble_forward", "idle2", SubResource("AnimationNodeStateMachineTransition_a1fd2"), "stumble_back", "idle1", SubResource("AnimationNodeStateMachineTransition_j7imv"), "stumble_forward", "idle1", SubResource("AnimationNodeStateMachineTransition_yl6xi"), "stumble_back", "idle2", SubResource("AnimationNodeStateMachineTransition_m166t"), "idle1", "stumble_back", SubResource("AnimationNodeStateMachineTransition_eglba"), "idle1", "stumble_forward", SubResource("AnimationNodeStateMachineTransition_gvvfo"), "idle2", "stumble_forward", SubResource("AnimationNodeStateMachineTransition_vie1j"), "idle2", "stumble_back", SubResource("AnimationNodeStateMachineTransition_xcauf"), "awake_up", "idle2", SubResource("AnimationNodeStateMachineTransition_565wg"), "awake_down", "idle2", SubResource("AnimationNodeStateMachineTransition_25ber"), "idle1", "stun", SubResource("AnimationNodeStateMachineTransition_jr12g"), "stun", "stun_loop", SubResource("AnimationNodeStateMachineTransition_w6wyr"), "stun_loop", "stun_recover", SubResource("AnimationNodeStateMachineTransition_x3rih"), "stun_recover", "idle1", SubResource("AnimationNodeStateMachineTransition_cwcu1"), "grab_start", "grab", SubResource("AnimationNodeStateMachineTransition_ocred"), "grab", "idle2", SubResource("AnimationNodeStateMachineTransition_i8aj6"), "grab", "stumble_back", SubResource("AnimationNodeStateMachineTransition_n7tls")]
-graph_offset = Vector2(-488.2381, -177.74854)
+transitions = ["Start", "idle2", SubResource("AnimationNodeStateMachineTransition_7swl1"), "Start", "idle1", SubResource("AnimationNodeStateMachineTransition_rmmfx"), "idle1", "walk", SubResource("AnimationNodeStateMachineTransition_153hn"), "idle2", "walk", SubResource("AnimationNodeStateMachineTransition_dvdev"), "walk", "idle2", SubResource("AnimationNodeStateMachineTransition_jggds"), "walk", "idle1", SubResource("AnimationNodeStateMachineTransition_txc5v"), "stumble_forward", "idle2", SubResource("AnimationNodeStateMachineTransition_a1fd2"), "stumble_back", "idle1", SubResource("AnimationNodeStateMachineTransition_j7imv"), "stumble_forward", "idle1", SubResource("AnimationNodeStateMachineTransition_yl6xi"), "stumble_back", "idle2", SubResource("AnimationNodeStateMachineTransition_m166t"), "idle1", "stumble_back", SubResource("AnimationNodeStateMachineTransition_eglba"), "idle1", "stumble_forward", SubResource("AnimationNodeStateMachineTransition_gvvfo"), "idle2", "stumble_forward", SubResource("AnimationNodeStateMachineTransition_vie1j"), "idle2", "stumble_back", SubResource("AnimationNodeStateMachineTransition_xcauf"), "stumble_left", "idle1", SubResource("AnimationNodeStateMachineTransition_sln_i1"), "stumble_left", "idle2", SubResource("AnimationNodeStateMachineTransition_sln_i2"), "stumble_right", "idle1", SubResource("AnimationNodeStateMachineTransition_srn_i1"), "stumble_right", "idle2", SubResource("AnimationNodeStateMachineTransition_srn_i2"), "idle1", "stumble_left", SubResource("AnimationNodeStateMachineTransition_i1_sln"), "idle1", "stumble_right", SubResource("AnimationNodeStateMachineTransition_i1_srn"), "idle2", "stumble_left", SubResource("AnimationNodeStateMachineTransition_i2_sln"), "idle2", "stumble_right", SubResource("AnimationNodeStateMachineTransition_i2_srn"), "awake_up", "idle2", SubResource("AnimationNodeStateMachineTransition_565wg"), "awake_down", "idle2", SubResource("AnimationNodeStateMachineTransition_25ber"), "idle1", "stun", SubResource("AnimationNodeStateMachineTransition_jr12g"), "stun", "stun_loop", SubResource("AnimationNodeStateMachineTransition_w6wyr"), "stun_loop", "stun_recover", SubResource("AnimationNodeStateMachineTransition_x3rih"), "stun_recover", "idle1", SubResource("AnimationNodeStateMachineTransition_cwcu1"), "grab_start", "grab", SubResource("AnimationNodeStateMachineTransition_ocred"), "grab", "idle2", SubResource("AnimationNodeStateMachineTransition_i8aj6"), "grab", "stumble_back", SubResource("AnimationNodeStateMachineTransition_n7tls"), "stumble_left", "walk", SubResource("AnimationNodeStateMachineTransition_tvtx3"), "stumble_right", "walk", SubResource("AnimationNodeStateMachineTransition_btx7x"), "hurt_blend", "idle1", SubResource("AnimationNodeStateMachineTransition_wlhaj"), "idle1", "hurt_blend", SubResource("AnimationNodeStateMachineTransition_c3lt2"), "idle1", "turn_around1", SubResource("AnimationNodeStateMachineTransition_i1_turn"), "idle2", "turn_around1", SubResource("AnimationNodeStateMachineTransition_i2_turn"), "walk", "turn_around1", SubResource("AnimationNodeStateMachineTransition_walk_turn"), "hurt_blend", "turn_around1", SubResource("AnimationNodeStateMachineTransition_hurt_turn"), "stun_recover", "turn_around1", SubResource("AnimationNodeStateMachineTransition_stunrec_turn"), "stumble_back", "turn_around1", SubResource("AnimationNodeStateMachineTransition_stumb_turn"), "stumble_forward", "turn_around1", SubResource("AnimationNodeStateMachineTransition_stumf_turn"), "stumble_left", "turn_around1", SubResource("AnimationNodeStateMachineTransition_stuml_turn"), "stumble_right", "turn_around1", SubResource("AnimationNodeStateMachineTransition_stumr_turn"), "turn_around1", "walk", SubResource("AnimationNodeStateMachineTransition_turn_walk"), "turn_around1", "idle1", SubResource("AnimationNodeStateMachineTransition_turn_i1")]
+graph_offset = Vector2(9.861145, 25.841433)
 
 [sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_vyfcd"]
+nodes/output/position = Vector2(1240, 40)
 nodes/zombie_sm/node = SubResource("AnimationNodeStateMachine_a1fd2")
 nodes/zombie_sm/position = Vector2(-300, 120)
 nodes/flinch/node = SubResource("AnimationNodeOneShot_56gko")
-nodes/flinch/position = Vector2(40, 100)
+nodes/flinch/position = Vector2(840, 180)
 nodes/flinch_var/node = SubResource("AnimationNodeBlendSpace2D_m166t")
-nodes/flinch_var/position = Vector2(-260, 360)
-node_connections = [&"output", 0, &"flinch", &"flinch", 0, &"zombie_sm", &"flinch", 1, &"flinch_var"]
+nodes/flinch_var/position = Vector2(640, 440)
+nodes/attack/node = SubResource("AnimationNodeOneShot_jggds")
+nodes/attack/position = Vector2(280, 120)
+nodes/attack_var/node = SubResource("AnimationNodeBlendSpace2D_x3rih")
+nodes/attack_var/position = Vector2(80, 420)
+nodes/Animation/node = SubResource("AnimationNodeAnimation_x3rih")
+nodes/Animation/position = Vector2(340, 420)
+nodes/grab/node = SubResource("AnimationNodeOneShot_txc5v")
+nodes/grab/position = Vector2(520, 180)
+nodes/TimeScale/node = SubResource("AnimationNodeTimeScale_txc5v")
+nodes/TimeScale/position = Vector2(1080, 100)
+node_connections = [&"output", 0, &"TimeScale", &"flinch", 0, &"grab", &"flinch", 1, &"flinch_var", &"attack", 0, &"zombie_sm", &"attack", 1, &"attack_var", &"grab", 0, &"attack", &"grab", 1, &"Animation", &"TimeScale", 0, &"flinch"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_a1fd2"]
 size = Vector3(0.35, 0.618, 0.22691895)
@@ -298,943 +479,147 @@ height = 0.52973306
 radius = 0.05
 height = 0.3888015
 
-[node name="zombie" type="CharacterBody3D" unique_id=495252481 node_paths=PackedStringArray("hit_reaction", "zombie_mesh")]
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_yl6xi"]
+streams_count = 3
+stream_0/stream = ExtResource("17_gvvfo")
+stream_1/stream = ExtResource("18_vie1j")
+stream_2/stream = ExtResource("19_xcauf")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_565wg"]
+streams_count = 5
+stream_0/stream = ExtResource("20_jr12g")
+stream_1/stream = ExtResource("21_w6wyr")
+stream_2/stream = ExtResource("22_x3rih")
+stream_3/stream = ExtResource("23_cwcu1")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_vyfcd"]
+streams_count = 2
+stream_0/stream = ExtResource("24_ocred")
+stream_1/stream = ExtResource("23_cwcu1")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_o70cy"]
+streams_count = 6
+stream_0/stream = ExtResource("25_n7tls")
+stream_1/stream = ExtResource("26_tvtx3")
+stream_2/stream = ExtResource("27_btx7x")
+stream_3/stream = ExtResource("28_wlhaj")
+stream_4/stream = ExtResource("29_c3lt2")
+stream_5/stream = ExtResource("30_wbma3")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_n7tls"]
+streams_count = 7
+stream_0/stream = ExtResource("31_4r62u")
+stream_1/stream = ExtResource("32_d60nx")
+stream_2/stream = ExtResource("33_xulik")
+stream_3/stream = ExtResource("34_i0b4i")
+stream_4/stream = ExtResource("35_u70kg")
+stream_5/stream = ExtResource("36_wgmxp")
+stream_6/stream = ExtResource("37_g543o")
+
+[sub_resource type="AudioStreamInteractive" id="AudioStreamInteractive_o70cy"]
+clip_count = 1
+clip_0/name = &"Active Male Screamer Loop"
+clip_0/stream = ExtResource("39_i0b4i")
+clip_0/auto_advance = 0
+
+[node name="zombie" type="CharacterBody3D" unique_id=495252481 node_paths=PackedStringArray("health_component", "zombie_ap", "zombie_mesh")]
 collision_layer = 2
-collision_mask = 51
+collision_mask = 57
 script = ExtResource("1_ovih0")
-health_component = SubResource("Resource_ovih0")
-can_debug = true
-speed = 1.5
-hit_reaction = NodePath("ZombieHitReaction")
+health_component = NodePath("HealthComponent")
+zombie_ap = NodePath("ZombiConRig/AnimationPlayer")
 zombie_mesh = NodePath("ZombiConRig/rig/Skeleton3D/Cuerpo")
+speed = 1.5
+turn_speed_deg = 120.0
+can_debug = true
+
+[node name="HealthComponent" type="Node" parent="." unique_id=702886186]
+script = ExtResource("2_7hnfa")
+metadata/_custom_type_script = "uid://desjayqtv12h4"
 
 [node name="ZombiConRig" parent="." unique_id=1288087123 instance=ExtResource("3_v35a5")]
 
-[node name="Skeleton3D" parent="ZombiConRig/rig" parent_id_path=PackedInt32Array(1288087123, 371240651) index="0" unique_id=1985755378]
-bones/1/position = Vector3(0.15619725, 0.78612137, 0.13309456)
-bones/1/rotation = Quaternion(-0.44467413, 0.09708676, 0.8890883, -0.04859323)
+[node name="Skeleton3D" parent="ZombiConRig/rig" parent_id_path=PackedInt32Array(1288087123, 152723014) index="0" unique_id=1393720407]
+bones/0/position = Vector3(0.25703108, 1.15787, -0.34851316)
+bones/1/position = Vector3(0.13719252, 0.789969, 0.15648246)
+bones/1/rotation = Quaternion(-0.43748417, 0.1300945, 0.8893964, 0.025636433)
 bones/2/position = Vector3(0.15920088, 0.16795729, 0.06986621)
 bones/2/rotation = Quaternion(0.9983392, -0.0061305026, -0.05533842, -0.014800461)
-bones/5/position = Vector3(-0.21447276, 0.78612137, 0.13309453)
-bones/5/rotation = Quaternion(0.44467413, 0.09708676, 0.8890883, 0.04859323)
+bones/3/position = Vector3(0.13312192, 0.4666331, 0.47424105)
+bones/4/position = Vector3(-0.25703102, 1.1578704, -0.34851316)
+bones/5/position = Vector3(-0.25426665, 0.78149104, 0.13309455)
+bones/5/rotation = Quaternion(0.44870412, 0.09021468, 0.88676804, 0.06456249)
 bones/6/position = Vector3(-0.15920088, 0.16795729, 0.06986622)
 bones/6/rotation = Quaternion(0.9983391, 0.0061305305, 0.055338286, -0.014800293)
+bones/7/position = Vector3(-0.13312192, 0.4666331, 0.47424105)
 bones/8/position = Vector3(8.572993e-09, 0.0073075816, -0.14601253)
 bones/8/rotation = Quaternion(-0.71045417, -5.959688e-08, -1.7450503e-08, 0.7037435)
 bones/9/position = Vector3(5.1880427e-08, -0.10603939, 0.83989537)
 bones/9/rotation = Quaternion(0.7933531, 2.9569513e-08, -3.1563232e-08, 0.6087618)
-bones/10/rotation = Quaternion(-0.014239221, -0.02853968, 0.0069255987, 0.9994673)
-bones/11/rotation = Quaternion(0.14324892, -9.712337e-08, 2.7638654e-08, 0.9896867)
-bones/12/rotation = Quaternion(0.2788438, -1.5261924e-07, -2.4715058e-08, 0.9603365)
+bones/10/rotation = Quaternion(-0.014153172, -0.01806874, 0.0024224576, 0.9997336)
+bones/11/rotation = Quaternion(0.16763063, 0.02983187, -0.000633145, 0.9853983)
+bones/12/rotation = Quaternion(0.3071176, -0.031535216, 0.029919144, 0.9506783)
 bones/13/position = Vector3(-4.340972e-14, 0.061831232, -2.4234413e-07)
-bones/13/rotation = Quaternion(0.023335278, 5.6656413e-09, 1.0627635e-08, 0.9997278)
+bones/13/rotation = Quaternion(0.01811053, 0.01155704, -0.014224716, 0.999668)
 bones/14/rotation = Quaternion(0.56675345, 0.40758362, 0.52526987, -0.48657757)
-bones/15/rotation = Quaternion(0.12499907, 0.7168753, -0.6393775, 0.24831751)
-bones/16/rotation = Quaternion(0.120029025, 0.032654483, 0.014155851, 0.99213225)
-bones/17/rotation = Quaternion(-0.049943797, -0.19864027, 0.11571471, 0.97193515)
-bones/18/rotation = Quaternion(0.14909536, 0.9848463, 0.018360935, -0.08666787)
-bones/19/rotation = Quaternion(0.20150849, 0.9061052, 0.346647, -0.13492045)
+bones/15/rotation = Quaternion(0.19445762, 0.69945544, -0.641299, 0.24836254)
+bones/16/rotation = Quaternion(0.13661812, 0.025324397, 0.0035278795, 0.99029374)
+bones/17/rotation = Quaternion(-0.010140559, -0.20586784, 0.065785766, 0.9763134)
+bones/18/rotation = Quaternion(0.14909536, 0.9848463, 0.018360928, -0.086667836)
+bones/19/rotation = Quaternion(0.20150848, 0.9061052, 0.34664702, -0.13492045)
 bones/21/rotation = Quaternion(0.56675357, -0.40758356, -0.52526987, -0.48657757)
-bones/22/rotation = Quaternion(0.16221948, -0.7423678, 0.59619415, 0.2590899)
-bones/23/rotation = Quaternion(0.1350167, -0.042468295, -0.0062171803, 0.9899133)
-bones/24/rotation = Quaternion(-0.027259499, 0.18885103, -0.08047804, 0.97832286)
+bones/22/rotation = Quaternion(0.12262007, -0.76274014, 0.5542688, 0.30980325)
+bones/23/rotation = Quaternion(0.15921608, -0.048247032, -0.007723569, 0.986034)
+bones/24/rotation = Quaternion(-0.006882032, 0.18439291, -0.09386935, 0.9783356)
+bones/25/rotation = Quaternion(-0.18072163, 0.98212856, 0.015550538, 0.05021299)
 bones/28/rotation = Quaternion(0.91990167, 0.038567185, -0.24259609, 0.30568072)
 bones/29/rotation = Quaternion(0.2159596, 0.18224691, 0.06340311, 0.9571456)
 bones/29/scale = Vector3(1.0000021, 1.0000029, 0.9999955)
+bones/30/position = Vector3(-7.828401e-09, 0.3835749, -7.577296e-09)
 bones/30/rotation = Quaternion(-0.57064354, -0.021708628, 0.02462674, 0.8205414)
-bones/31/rotation = Quaternion(0.83158535, -0.2395232, -0.46209595, 0.1938091)
-bones/32/rotation = Quaternion(0.11189104, 0.5314212, -0.19529869, 0.8166581)
-bones/32/scale = Vector3(1.00001, 1.000003, 0.9999912)
-bones/33/rotation = Quaternion(-0.57064354, 0.021708634, -0.024626741, 0.8205414)
+bones/31/rotation = Quaternion(0.91990167, -0.03856712, 0.24259605, 0.3056807)
+bones/31/scale = Vector3(0.99999607, 1.0000024, 1.0000052)
+bones/32/rotation = Quaternion(0.21595943, -0.18224709, -0.06340306, 0.95714563)
+bones/32/scale = Vector3(1.0000021, 1.0000024, 0.9999958)
+bones/33/position = Vector3(-1.6138003e-08, 0.38357484, -3.922988e-09)
+bones/33/rotation = Quaternion(-0.5706435, 0.021708624, -0.024626743, 0.82054144)
 
-[node name="PhysicalBoneSimulator3D" type="PhysicalBoneSimulator3D" parent="ZombiConRig/rig/Skeleton3D" index="1" unique_id=1691768993]
+[node name="Cuerpo" parent="ZombiConRig/rig/Skeleton3D" index="0" unique_id=1390680698]
+surface_material_override/0 = SubResource("StandardMaterial3D_2rjyo")
 
-[node name="Physical Bone pelvis" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=2109083663]
-transform = Transform3D(-1, 1.267928e-10, 1.04308086e-07, 2.6162235e-08, 0.9683388, 0.24963991, -1.0097391e-07, 0.24963993, -0.9683387, 1.6792619e-06, 0.91218966, -0.031444743)
-collision_layer = 32768
-collision_mask = 32769
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.6799811e-06, -0.06611131, -3.0663323e-08)
-body_offset = Transform3D(-1, 1.2676438e-10, -1.0658141e-14, 1.2676082e-10, 1.0000002, 1.937151e-07, 3.1974423e-14, 2.3841858e-07, -1.0000001, 1.6799895e-06, 0.066111326, -1.4901161e-08)
-mass = 3.5804336
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "pelvis"
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone pelvis" unique_id=473878177]
-shape = SubResource("BoxShape3D_jggds")
-
-[node name="Physical Bone spine" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=343187311]
-transform = Transform3D(-0.99827456, -0.013034163, 0.057254013, 5.7250236e-07, 0.9750501, 0.221985, -0.05871892, 0.22160201, -0.9733677, -0.0013070402, 1.074192, 0.0073450916)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7420828e-06, -0.100494005, 1.6066324e-05)
-body_offset = Transform3D(-1, -1.2060627e-06, 8.169562e-06, -1.2107193e-06, 1.0000002, 3.3289194e-05, -8.191913e-06, 3.3333898e-05, -1.0000001, 3.6207493e-06, 0.10049403, 1.9416213e-05)
-mass = 3.2929904
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "spine"
-joint_constraints/x/linear_limit_enabled = true
-joint_constraints/x/linear_limit_upper = 0.0
-joint_constraints/x/linear_limit_lower = 0.0
-joint_constraints/x/linear_limit_softness = 0.7
-joint_constraints/x/linear_spring_enabled = false
-joint_constraints/x/linear_spring_stiffness = 0.0
-joint_constraints/x/linear_spring_damping = 0.0
-joint_constraints/x/linear_equilibrium_point = 0.0
-joint_constraints/x/linear_restitution = 0.5
-joint_constraints/x/linear_damping = 1.0
-joint_constraints/x/angular_limit_enabled = true
-joint_constraints/x/angular_limit_upper = 19.999994
-joint_constraints/x/angular_limit_lower = -19.999994
-joint_constraints/x/angular_limit_softness = 0.5
-joint_constraints/x/angular_restitution = 0.0
-joint_constraints/x/angular_damping = 1.0
-joint_constraints/x/erp = 0.5
-joint_constraints/x/angular_spring_enabled = false
-joint_constraints/x/angular_spring_stiffness = 0.0
-joint_constraints/x/angular_spring_damping = 0.0
-joint_constraints/x/angular_equilibrium_point = 0.0
-joint_constraints/y/linear_limit_enabled = true
-joint_constraints/y/linear_limit_upper = 0.0
-joint_constraints/y/linear_limit_lower = 0.0
-joint_constraints/y/linear_limit_softness = 0.7
-joint_constraints/y/linear_spring_enabled = false
-joint_constraints/y/linear_spring_stiffness = 0.0
-joint_constraints/y/linear_spring_damping = 0.0
-joint_constraints/y/linear_equilibrium_point = 0.0
-joint_constraints/y/linear_restitution = 0.5
-joint_constraints/y/linear_damping = 1.0
-joint_constraints/y/angular_limit_enabled = true
-joint_constraints/y/angular_limit_upper = 19.999994
-joint_constraints/y/angular_limit_lower = -19.999994
-joint_constraints/y/angular_limit_softness = 0.5
-joint_constraints/y/angular_restitution = 0.0
-joint_constraints/y/angular_damping = 1.0
-joint_constraints/y/erp = 0.5
-joint_constraints/y/angular_spring_enabled = false
-joint_constraints/y/angular_spring_stiffness = 0.0
-joint_constraints/y/angular_spring_damping = 0.0
-joint_constraints/y/angular_equilibrium_point = 0.0
-joint_constraints/z/linear_limit_enabled = true
-joint_constraints/z/linear_limit_upper = 0.0
-joint_constraints/z/linear_limit_lower = 0.0
-joint_constraints/z/linear_limit_softness = 0.7
-joint_constraints/z/linear_spring_enabled = false
-joint_constraints/z/linear_spring_stiffness = 0.0
-joint_constraints/z/linear_spring_damping = 0.0
-joint_constraints/z/linear_equilibrium_point = 0.0
-joint_constraints/z/linear_restitution = 0.5
-joint_constraints/z/linear_damping = 1.0
-joint_constraints/z/angular_limit_enabled = true
-joint_constraints/z/angular_limit_upper = 19.999994
-joint_constraints/z/angular_limit_lower = -19.999994
-joint_constraints/z/angular_limit_softness = 0.5
-joint_constraints/z/angular_restitution = 0.0
-joint_constraints/z/angular_damping = 1.0
-joint_constraints/z/erp = 0.5
-joint_constraints/z/angular_spring_enabled = false
-joint_constraints/z/angular_spring_stiffness = 0.0
-joint_constraints/z/angular_spring_damping = 0.0
-joint_constraints/z/angular_equilibrium_point = 0.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone spine" unique_id=1774792723]
-shape = SubResource("BoxShape3D_j7imv")
-
-[node name="Physical Bone head" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=718503699]
-transform = Transform3D(-0.99827355, -0.058225747, 0.00772937, -1.22109195e-05, 0.13179964, 0.9912764, -0.058736533, 0.98956496, -0.1315728, -0.01486709, 1.4485409, 0.23708574)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4325618e-05, -0.015348666, 0.0002650004)
-body_offset = Transform3D(-1, -2.6896596e-05, -8.928124e-06, -2.835691e-05, 0.9506558, 0.31024837, 1.359731e-07, 0.3102484, -0.950656, -4.473608e-05, 0.014509082, 0.0050138235)
-mass = 2.0827029
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "head"
-joint_constraints/x/linear_limit_enabled = true
-joint_constraints/x/linear_limit_upper = 0.0
-joint_constraints/x/linear_limit_lower = 0.0
-joint_constraints/x/linear_limit_softness = 0.7
-joint_constraints/x/linear_spring_enabled = false
-joint_constraints/x/linear_spring_stiffness = 0.0
-joint_constraints/x/linear_spring_damping = 0.0
-joint_constraints/x/linear_equilibrium_point = 0.0
-joint_constraints/x/linear_restitution = 0.5
-joint_constraints/x/linear_damping = 1.0
-joint_constraints/x/angular_limit_enabled = true
-joint_constraints/x/angular_limit_upper = 39.99999
-joint_constraints/x/angular_limit_lower = -39.99999
-joint_constraints/x/angular_limit_softness = 0.5
-joint_constraints/x/angular_restitution = 0.0
-joint_constraints/x/angular_damping = 1.0
-joint_constraints/x/erp = 0.5
-joint_constraints/x/angular_spring_enabled = false
-joint_constraints/x/angular_spring_stiffness = 0.0
-joint_constraints/x/angular_spring_damping = 0.0
-joint_constraints/x/angular_equilibrium_point = 0.0
-joint_constraints/y/linear_limit_enabled = true
-joint_constraints/y/linear_limit_upper = 0.0
-joint_constraints/y/linear_limit_lower = 0.0
-joint_constraints/y/linear_limit_softness = 0.7
-joint_constraints/y/linear_spring_enabled = false
-joint_constraints/y/linear_spring_stiffness = 0.0
-joint_constraints/y/linear_spring_damping = 0.0
-joint_constraints/y/linear_equilibrium_point = 0.0
-joint_constraints/y/linear_restitution = 0.5
-joint_constraints/y/linear_damping = 1.0
-joint_constraints/y/angular_limit_enabled = true
-joint_constraints/y/angular_limit_upper = 49.999992
-joint_constraints/y/angular_limit_lower = -49.999992
-joint_constraints/y/angular_limit_softness = 0.5
-joint_constraints/y/angular_restitution = 0.0
-joint_constraints/y/angular_damping = 1.0
-joint_constraints/y/erp = 0.5
-joint_constraints/y/angular_spring_enabled = false
-joint_constraints/y/angular_spring_stiffness = 0.0
-joint_constraints/y/angular_spring_damping = 0.0
-joint_constraints/y/angular_equilibrium_point = 0.0
-joint_constraints/z/linear_limit_enabled = true
-joint_constraints/z/linear_limit_upper = 0.0
-joint_constraints/z/linear_limit_lower = 0.0
-joint_constraints/z/linear_limit_softness = 0.7
-joint_constraints/z/linear_spring_enabled = false
-joint_constraints/z/linear_spring_stiffness = 0.0
-joint_constraints/z/linear_spring_damping = 0.0
-joint_constraints/z/linear_equilibrium_point = 0.0
-joint_constraints/z/linear_restitution = 0.5
-joint_constraints/z/linear_damping = 1.0
-joint_constraints/z/angular_limit_enabled = true
-joint_constraints/z/angular_limit_upper = 30.0
-joint_constraints/z/angular_limit_lower = -30.0
-joint_constraints/z/angular_limit_softness = 0.5
-joint_constraints/z/angular_restitution = 0.0
-joint_constraints/z/angular_damping = 1.0
-joint_constraints/z/erp = 0.5
-joint_constraints/z/angular_spring_enabled = false
-joint_constraints/z/angular_spring_stiffness = 0.0
-joint_constraints/z/angular_spring_damping = 0.0
-joint_constraints/z/angular_equilibrium_point = 0.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone head" unique_id=273266669]
-shape = SubResource("CapsuleShape3D_yl6xi")
-
-[node name="Physical Bone upper_arm_left" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=716790556]
-transform = Transform3D(0.2790489, 0.03719899, 0.95955616, -0.027342048, -0.99853647, 0.04666149, 0.9598876, -0.03925706, -0.2776234, 0.20285943, 1.2341645, 0.11346397)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.1763393e-05, -0.12753767, 3.431927e-05)
-body_offset = Transform3D(-1.0000004, -1.5310943e-05, -0.00024402142, -1.5422702e-05, 1.0000005, -8.060597e-06, 0.00024417043, -8.118339e-06, -1.0000002, -2.3707747e-05, 0.12753773, 3.3289194e-05)
-mass = 0.68078667
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "upper_arm_left"
-joint_constraints/x/linear_limit_enabled = true
-joint_constraints/x/linear_limit_upper = 0.0
-joint_constraints/x/linear_limit_lower = 0.0
-joint_constraints/x/linear_limit_softness = 0.7
-joint_constraints/x/linear_spring_enabled = false
-joint_constraints/x/linear_spring_stiffness = 0.0
-joint_constraints/x/linear_spring_damping = 0.0
-joint_constraints/x/linear_equilibrium_point = 0.0
-joint_constraints/x/linear_restitution = 0.5
-joint_constraints/x/linear_damping = 1.0
-joint_constraints/x/angular_limit_enabled = true
-joint_constraints/x/angular_limit_upper = 69.99999
-joint_constraints/x/angular_limit_lower = -69.99999
-joint_constraints/x/angular_limit_softness = 0.5
-joint_constraints/x/angular_restitution = 0.0
-joint_constraints/x/angular_damping = 1.0
-joint_constraints/x/erp = 0.5
-joint_constraints/x/angular_spring_enabled = false
-joint_constraints/x/angular_spring_stiffness = 0.0
-joint_constraints/x/angular_spring_damping = 0.0
-joint_constraints/x/angular_equilibrium_point = 0.0
-joint_constraints/y/linear_limit_enabled = true
-joint_constraints/y/linear_limit_upper = 0.0
-joint_constraints/y/linear_limit_lower = 0.0
-joint_constraints/y/linear_limit_softness = 0.7
-joint_constraints/y/linear_spring_enabled = false
-joint_constraints/y/linear_spring_stiffness = 0.0
-joint_constraints/y/linear_spring_damping = 0.0
-joint_constraints/y/linear_equilibrium_point = 0.0
-joint_constraints/y/linear_restitution = 0.5
-joint_constraints/y/linear_damping = 1.0
-joint_constraints/y/angular_limit_enabled = true
-joint_constraints/y/angular_limit_upper = 45.0
-joint_constraints/y/angular_limit_lower = -45.0
-joint_constraints/y/angular_limit_softness = 0.5
-joint_constraints/y/angular_restitution = 0.0
-joint_constraints/y/angular_damping = 1.0
-joint_constraints/y/erp = 0.5
-joint_constraints/y/angular_spring_enabled = false
-joint_constraints/y/angular_spring_stiffness = 0.0
-joint_constraints/y/angular_spring_damping = 0.0
-joint_constraints/y/angular_equilibrium_point = 0.0
-joint_constraints/z/linear_limit_enabled = true
-joint_constraints/z/linear_limit_upper = 0.0
-joint_constraints/z/linear_limit_lower = 0.0
-joint_constraints/z/linear_limit_softness = 0.7
-joint_constraints/z/linear_spring_enabled = false
-joint_constraints/z/linear_spring_stiffness = 0.0
-joint_constraints/z/linear_spring_damping = 0.0
-joint_constraints/z/linear_equilibrium_point = 0.0
-joint_constraints/z/linear_restitution = 0.5
-joint_constraints/z/linear_damping = 1.0
-joint_constraints/z/angular_limit_enabled = true
-joint_constraints/z/angular_limit_upper = 69.99999
-joint_constraints/z/angular_limit_lower = -69.99999
-joint_constraints/z/angular_limit_softness = 0.5
-joint_constraints/z/angular_restitution = 0.0
-joint_constraints/z/angular_damping = 1.0
-joint_constraints/z/erp = 0.5
-joint_constraints/z/angular_spring_enabled = false
-joint_constraints/z/angular_spring_stiffness = 0.0
-joint_constraints/z/angular_spring_damping = 0.0
-joint_constraints/z/angular_equilibrium_point = 0.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone upper_arm_left" unique_id=1312496026]
-shape = SubResource("CapsuleShape3D_m166t")
-
-[node name="Physical Bone forearm_left" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=2018035980]
-transform = Transform3D(0.2182481, -0.18763272, 0.95768565, 0.005750189, -0.98107827, -0.19352631, 0.97587645, 0.04774362, -0.21303953, 0.18186119, 0.9725595, 0.11513758)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 3
-joint_offset = Transform3D(-1, -1.6763758e-08, -1.509958e-07, -1.6763794e-08, 1, 2.3841841e-07, 1.509958e-07, 2.3841841e-07, -1, -0.00014390728, -0.1372128, 4.0756473e-05)
-joint_rotation = Vector3(-2.3841841e-07, -3.1415925, -1.6763794e-08)
-body_offset = Transform3D(-1.0000006, 3.501773e-07, -8.59499e-05, 2.3841858e-07, 1.0000006, -1.9753352e-05, 8.6054206e-05, -1.994986e-05, -1.0000002, -0.00014385581, 0.13721287, 3.803149e-05)
-mass = 0.47150782
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "forearm_left"
-joint_constraints/angular_limit_enabled = true
-joint_constraints/angular_limit_upper = 139.99998
-joint_constraints/angular_limit_lower = -4.9999986
-joint_constraints/angular_limit_bias = 0.3
-joint_constraints/angular_limit_softness = 0.9
-joint_constraints/angular_limit_relaxation = 1.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone forearm_left" unique_id=1436716205]
-shape = SubResource("CapsuleShape3D_eglba")
-
-[node name="Physical Bone hand_left" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=105516406]
-transform = Transform3D(-0.68328923, -0.7240248, 0.09436114, 0.72410154, -0.655351, 0.21492356, -0.09377031, 0.215182, 0.97206163, 0.11059383, 0.796932, 0.13516219)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00020434149, -0.063224, -2.6203692e-05)
-body_offset = Transform3D(0.35805276, 0.37947148, -0.8531126, -0.72732973, 0.6862892, 5.468726e-06, 0.5854834, 0.6204914, 0.52172834, 0.023896188, 0.04353857, 0.039123982)
-mass = 0.16389309
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "hand_left"
-joint_constraints/x/linear_limit_enabled = true
-joint_constraints/x/linear_limit_upper = 0.0
-joint_constraints/x/linear_limit_lower = 0.0
-joint_constraints/x/linear_limit_softness = 0.7
-joint_constraints/x/linear_spring_enabled = false
-joint_constraints/x/linear_spring_stiffness = 0.0
-joint_constraints/x/linear_spring_damping = 0.0
-joint_constraints/x/linear_equilibrium_point = 0.0
-joint_constraints/x/linear_restitution = 0.5
-joint_constraints/x/linear_damping = 1.0
-joint_constraints/x/angular_limit_enabled = true
-joint_constraints/x/angular_limit_upper = 24.999996
-joint_constraints/x/angular_limit_lower = -24.999996
-joint_constraints/x/angular_limit_softness = 0.5
-joint_constraints/x/angular_restitution = 0.0
-joint_constraints/x/angular_damping = 1.0
-joint_constraints/x/erp = 0.5
-joint_constraints/x/angular_spring_enabled = false
-joint_constraints/x/angular_spring_stiffness = 0.0
-joint_constraints/x/angular_spring_damping = 0.0
-joint_constraints/x/angular_equilibrium_point = 0.0
-joint_constraints/y/linear_limit_enabled = true
-joint_constraints/y/linear_limit_upper = 0.0
-joint_constraints/y/linear_limit_lower = 0.0
-joint_constraints/y/linear_limit_softness = 0.7
-joint_constraints/y/linear_spring_enabled = false
-joint_constraints/y/linear_spring_stiffness = 0.0
-joint_constraints/y/linear_spring_damping = 0.0
-joint_constraints/y/linear_equilibrium_point = 0.0
-joint_constraints/y/linear_restitution = 0.5
-joint_constraints/y/linear_damping = 1.0
-joint_constraints/y/angular_limit_enabled = true
-joint_constraints/y/angular_limit_upper = 15.0
-joint_constraints/y/angular_limit_lower = -15.0
-joint_constraints/y/angular_limit_softness = 0.5
-joint_constraints/y/angular_restitution = 0.0
-joint_constraints/y/angular_damping = 1.0
-joint_constraints/y/erp = 0.5
-joint_constraints/y/angular_spring_enabled = false
-joint_constraints/y/angular_spring_stiffness = 0.0
-joint_constraints/y/angular_spring_damping = 0.0
-joint_constraints/y/angular_equilibrium_point = 0.0
-joint_constraints/z/linear_limit_enabled = true
-joint_constraints/z/linear_limit_upper = 0.0
-joint_constraints/z/linear_limit_lower = 0.0
-joint_constraints/z/linear_limit_softness = 0.7
-joint_constraints/z/linear_spring_enabled = false
-joint_constraints/z/linear_spring_stiffness = 0.0
-joint_constraints/z/linear_spring_damping = 0.0
-joint_constraints/z/linear_equilibrium_point = 0.0
-joint_constraints/z/linear_restitution = 0.5
-joint_constraints/z/linear_damping = 1.0
-joint_constraints/z/angular_limit_enabled = true
-joint_constraints/z/angular_limit_upper = 24.999996
-joint_constraints/z/angular_limit_lower = -24.999996
-joint_constraints/z/angular_limit_softness = 0.5
-joint_constraints/z/angular_restitution = 0.0
-joint_constraints/z/angular_damping = 1.0
-joint_constraints/z/erp = 0.5
-joint_constraints/z/angular_spring_enabled = false
-joint_constraints/z/angular_spring_stiffness = 0.0
-joint_constraints/z/angular_spring_damping = 0.0
-joint_constraints/z/angular_equilibrium_point = 0.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone hand_left" unique_id=731253524]
-shape = SubResource("BoxShape3D_gvvfo")
-
-[node name="Physical Bone upper_arm_right" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=1738002427]
-transform = Transform3D(0.33136237, -0.1351675, -0.93377125, -0.049790535, -0.99081105, 0.12575535, -0.9421889, 0.0048223836, -0.33504754, -0.22946902, 1.2350962, 0.09535499)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00035698156, -0.12757039, 0.00032507343)
-body_offset = Transform3D(-1.0000002, -6.508082e-06, -4.965067e-05, -6.6384673e-06, 1, -1.3536308e-05, 4.9471855e-05, -1.3564248e-05, -1.0000001, 0.00035616755, 0.12757039, 0.0003233254)
-mass = 0.68078667
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "upper_arm_right"
-joint_constraints/x/linear_limit_enabled = true
-joint_constraints/x/linear_limit_upper = 0.0
-joint_constraints/x/linear_limit_lower = 0.0
-joint_constraints/x/linear_limit_softness = 0.7
-joint_constraints/x/linear_spring_enabled = false
-joint_constraints/x/linear_spring_stiffness = 0.0
-joint_constraints/x/linear_spring_damping = 0.0
-joint_constraints/x/linear_equilibrium_point = 0.0
-joint_constraints/x/linear_restitution = 0.5
-joint_constraints/x/linear_damping = 1.0
-joint_constraints/x/angular_limit_enabled = true
-joint_constraints/x/angular_limit_upper = 69.99999
-joint_constraints/x/angular_limit_lower = -69.99999
-joint_constraints/x/angular_limit_softness = 0.5
-joint_constraints/x/angular_restitution = 0.0
-joint_constraints/x/angular_damping = 1.0
-joint_constraints/x/erp = 0.5
-joint_constraints/x/angular_spring_enabled = false
-joint_constraints/x/angular_spring_stiffness = 0.0
-joint_constraints/x/angular_spring_damping = 0.0
-joint_constraints/x/angular_equilibrium_point = 0.0
-joint_constraints/y/linear_limit_enabled = true
-joint_constraints/y/linear_limit_upper = 0.0
-joint_constraints/y/linear_limit_lower = 0.0
-joint_constraints/y/linear_limit_softness = 0.7
-joint_constraints/y/linear_spring_enabled = false
-joint_constraints/y/linear_spring_stiffness = 0.0
-joint_constraints/y/linear_spring_damping = 0.0
-joint_constraints/y/linear_equilibrium_point = 0.0
-joint_constraints/y/linear_restitution = 0.5
-joint_constraints/y/linear_damping = 1.0
-joint_constraints/y/angular_limit_enabled = true
-joint_constraints/y/angular_limit_upper = 45.0
-joint_constraints/y/angular_limit_lower = -45.0
-joint_constraints/y/angular_limit_softness = 0.5
-joint_constraints/y/angular_restitution = 0.0
-joint_constraints/y/angular_damping = 1.0
-joint_constraints/y/erp = 0.5
-joint_constraints/y/angular_spring_enabled = false
-joint_constraints/y/angular_spring_stiffness = 0.0
-joint_constraints/y/angular_spring_damping = 0.0
-joint_constraints/y/angular_equilibrium_point = 0.0
-joint_constraints/z/linear_limit_enabled = true
-joint_constraints/z/linear_limit_upper = 0.0
-joint_constraints/z/linear_limit_lower = 0.0
-joint_constraints/z/linear_limit_softness = 0.7
-joint_constraints/z/linear_spring_enabled = false
-joint_constraints/z/linear_spring_stiffness = 0.0
-joint_constraints/z/linear_spring_damping = 0.0
-joint_constraints/z/linear_equilibrium_point = 0.0
-joint_constraints/z/linear_restitution = 0.5
-joint_constraints/z/linear_damping = 1.0
-joint_constraints/z/angular_limit_enabled = true
-joint_constraints/z/angular_limit_upper = 69.99999
-joint_constraints/z/angular_limit_lower = -69.99999
-joint_constraints/z/angular_limit_softness = 0.5
-joint_constraints/z/angular_restitution = 0.0
-joint_constraints/z/angular_damping = 1.0
-joint_constraints/z/erp = 0.5
-joint_constraints/z/angular_spring_enabled = false
-joint_constraints/z/angular_spring_stiffness = 0.0
-joint_constraints/z/angular_spring_damping = 0.0
-joint_constraints/z/angular_equilibrium_point = 0.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone upper_arm_right" unique_id=1182275500]
-shape = SubResource("CapsuleShape3D_m166t")
-
-[node name="Physical Bone forearm_right" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=1180376051]
-transform = Transform3D(0.25000778, 0.11961856, -0.96082646, -0.06279217, -0.98824745, -0.1393709, -0.9662056, 0.09517618, -0.23955843, -0.23044746, 0.9736958, 0.10897364)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 3
-joint_offset = Transform3D(-1, 5.960464e-08, -1.509958e-07, 5.960465e-08, 1, -7.450581e-08, 1.509958e-07, -7.450582e-08, -1, 0.00039121075, -0.13708766, 9.4319395e-05)
-joint_rotation = Vector3(7.450581e-08, -3.1415925, 5.960465e-08)
-body_offset = Transform3D(-1.0000001, -1.5422702e-06, -7.5265765e-05, -1.706183e-06, 0.99999994, 1.2056902e-05, 7.519126e-05, 1.212582e-05, -1.0000002, 0.00039100647, 0.13708764, 9.59523e-05)
-mass = 0.47150782
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "forearm_right"
-joint_constraints/angular_limit_enabled = true
-joint_constraints/angular_limit_upper = 139.99998
-joint_constraints/angular_limit_lower = -4.9999986
-joint_constraints/angular_limit_bias = 0.3
-joint_constraints/angular_limit_softness = 0.9
-joint_constraints/angular_limit_relaxation = 1.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone forearm_right" unique_id=1546055896]
-shape = SubResource("CapsuleShape3D_eglba")
-
-[node name="Physical Bone hand_right" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=2001983485]
-transform = Transform3D(0.6824133, 0.72485375, 0.09433555, 0.7248882, -0.6544704, -0.2149552, -0.09407127, 0.21507096, -0.97205716, -0.167919, 0.79694587, 0.13524641)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.959882e-05, -0.06360437, -1.3396144e-05)
-body_offset = Transform3D(-0.35780865, -0.37953585, -0.8531856, -0.72766155, 0.68593645, 3.0323863e-05, 0.58521974, 0.6208414, -0.52160746, -0.024183631, 0.043563366, 0.039533675)
-mass = 0.16389309
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "hand_right"
-joint_constraints/x/linear_limit_enabled = true
-joint_constraints/x/linear_limit_upper = 0.0
-joint_constraints/x/linear_limit_lower = 0.0
-joint_constraints/x/linear_limit_softness = 0.7
-joint_constraints/x/linear_spring_enabled = false
-joint_constraints/x/linear_spring_stiffness = 0.0
-joint_constraints/x/linear_spring_damping = 0.0
-joint_constraints/x/linear_equilibrium_point = 0.0
-joint_constraints/x/linear_restitution = 0.5
-joint_constraints/x/linear_damping = 1.0
-joint_constraints/x/angular_limit_enabled = true
-joint_constraints/x/angular_limit_upper = 24.999996
-joint_constraints/x/angular_limit_lower = -24.999996
-joint_constraints/x/angular_limit_softness = 0.5
-joint_constraints/x/angular_restitution = 0.0
-joint_constraints/x/angular_damping = 1.0
-joint_constraints/x/erp = 0.5
-joint_constraints/x/angular_spring_enabled = false
-joint_constraints/x/angular_spring_stiffness = 0.0
-joint_constraints/x/angular_spring_damping = 0.0
-joint_constraints/x/angular_equilibrium_point = 0.0
-joint_constraints/y/linear_limit_enabled = true
-joint_constraints/y/linear_limit_upper = 0.0
-joint_constraints/y/linear_limit_lower = 0.0
-joint_constraints/y/linear_limit_softness = 0.7
-joint_constraints/y/linear_spring_enabled = false
-joint_constraints/y/linear_spring_stiffness = 0.0
-joint_constraints/y/linear_spring_damping = 0.0
-joint_constraints/y/linear_equilibrium_point = 0.0
-joint_constraints/y/linear_restitution = 0.5
-joint_constraints/y/linear_damping = 1.0
-joint_constraints/y/angular_limit_enabled = true
-joint_constraints/y/angular_limit_upper = 15.0
-joint_constraints/y/angular_limit_lower = -15.0
-joint_constraints/y/angular_limit_softness = 0.5
-joint_constraints/y/angular_restitution = 0.0
-joint_constraints/y/angular_damping = 1.0
-joint_constraints/y/erp = 0.5
-joint_constraints/y/angular_spring_enabled = false
-joint_constraints/y/angular_spring_stiffness = 0.0
-joint_constraints/y/angular_spring_damping = 0.0
-joint_constraints/y/angular_equilibrium_point = 0.0
-joint_constraints/z/linear_limit_enabled = true
-joint_constraints/z/linear_limit_upper = 0.0
-joint_constraints/z/linear_limit_lower = 0.0
-joint_constraints/z/linear_limit_softness = 0.7
-joint_constraints/z/linear_spring_enabled = false
-joint_constraints/z/linear_spring_stiffness = 0.0
-joint_constraints/z/linear_spring_damping = 0.0
-joint_constraints/z/linear_equilibrium_point = 0.0
-joint_constraints/z/linear_restitution = 0.5
-joint_constraints/z/linear_damping = 1.0
-joint_constraints/z/angular_limit_enabled = true
-joint_constraints/z/angular_limit_upper = 24.999996
-joint_constraints/z/angular_limit_lower = -24.999996
-joint_constraints/z/angular_limit_softness = 0.5
-joint_constraints/z/angular_restitution = 0.0
-joint_constraints/z/angular_damping = 1.0
-joint_constraints/z/erp = 0.5
-joint_constraints/z/angular_spring_enabled = false
-joint_constraints/z/angular_spring_stiffness = 0.0
-joint_constraints/z/angular_spring_damping = 0.0
-joint_constraints/z/angular_equilibrium_point = 0.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone hand_right" unique_id=1044969444]
-shape = SubResource("BoxShape3D_gvvfo")
-
-[node name="Physical Bone thigh_left" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=786125706]
-transform = Transform3D(-0.8793196, 0.21926983, 0.42275035, -0.042399045, -0.92021775, 0.38910362, 0.47434106, 0.3242222, 0.8184623, 0.13649772, 0.6865311, 0.039633248)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3967516e-06, -0.23427433, -1.2288813e-06)
-body_offset = Transform3D(-0.99999875, -1.4901161e-08, -2.0861626e-07, 1.4901161e-08, 1, 8.940697e-08, 1.7881393e-07, 2.9802322e-08, -0.9999964, 1.3932586e-06, 0.23427433, -1.2218952e-06)
-mass = 2.6475039
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "thigh_left"
-joint_constraints/x/linear_limit_enabled = true
-joint_constraints/x/linear_limit_upper = 0.0
-joint_constraints/x/linear_limit_lower = 0.0
-joint_constraints/x/linear_limit_softness = 0.7
-joint_constraints/x/linear_spring_enabled = false
-joint_constraints/x/linear_spring_stiffness = 0.0
-joint_constraints/x/linear_spring_damping = 0.0
-joint_constraints/x/linear_equilibrium_point = 0.0
-joint_constraints/x/linear_restitution = 0.5
-joint_constraints/x/linear_damping = 1.0
-joint_constraints/x/angular_limit_enabled = true
-joint_constraints/x/angular_limit_upper = 49.999992
-joint_constraints/x/angular_limit_lower = -49.999992
-joint_constraints/x/angular_limit_softness = 0.5
-joint_constraints/x/angular_restitution = 0.0
-joint_constraints/x/angular_damping = 1.0
-joint_constraints/x/erp = 0.5
-joint_constraints/x/angular_spring_enabled = false
-joint_constraints/x/angular_spring_stiffness = 0.0
-joint_constraints/x/angular_spring_damping = 0.0
-joint_constraints/x/angular_equilibrium_point = 0.0
-joint_constraints/y/linear_limit_enabled = true
-joint_constraints/y/linear_limit_upper = 0.0
-joint_constraints/y/linear_limit_lower = 0.0
-joint_constraints/y/linear_limit_softness = 0.7
-joint_constraints/y/linear_spring_enabled = false
-joint_constraints/y/linear_spring_stiffness = 0.0
-joint_constraints/y/linear_spring_damping = 0.0
-joint_constraints/y/linear_equilibrium_point = 0.0
-joint_constraints/y/linear_restitution = 0.5
-joint_constraints/y/linear_damping = 1.0
-joint_constraints/y/angular_limit_enabled = true
-joint_constraints/y/angular_limit_upper = 30.0
-joint_constraints/y/angular_limit_lower = -30.0
-joint_constraints/y/angular_limit_softness = 0.5
-joint_constraints/y/angular_restitution = 0.0
-joint_constraints/y/angular_damping = 1.0
-joint_constraints/y/erp = 0.5
-joint_constraints/y/angular_spring_enabled = false
-joint_constraints/y/angular_spring_stiffness = 0.0
-joint_constraints/y/angular_spring_damping = 0.0
-joint_constraints/y/angular_equilibrium_point = 0.0
-joint_constraints/z/linear_limit_enabled = true
-joint_constraints/z/linear_limit_upper = 0.0
-joint_constraints/z/linear_limit_lower = 0.0
-joint_constraints/z/linear_limit_softness = 0.7
-joint_constraints/z/linear_spring_enabled = false
-joint_constraints/z/linear_spring_stiffness = 0.0
-joint_constraints/z/linear_spring_damping = 0.0
-joint_constraints/z/linear_equilibrium_point = 0.0
-joint_constraints/z/linear_restitution = 0.5
-joint_constraints/z/linear_damping = 1.0
-joint_constraints/z/angular_limit_enabled = true
-joint_constraints/z/angular_limit_upper = 49.999992
-joint_constraints/z/angular_limit_lower = -49.999992
-joint_constraints/z/angular_limit_softness = 0.5
-joint_constraints/z/angular_restitution = 0.0
-joint_constraints/z/angular_damping = 1.0
-joint_constraints/z/erp = 0.5
-joint_constraints/z/angular_spring_enabled = false
-joint_constraints/z/angular_spring_stiffness = 0.0
-joint_constraints/z/angular_spring_damping = 0.0
-joint_constraints/z/angular_equilibrium_point = 0.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone thigh_left" unique_id=366493281]
-shape = SubResource("CapsuleShape3D_vie1j")
-
-[node name="Physical Bone shin_L" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=7693788]
-transform = Transform3D(-0.9936212, -0.024993327, 0.10996464, 0.019790232, -0.9986438, -0.048155792, 0.11101906, -0.04567239, 0.9927683, 0.18325824, 0.27942732, 0.106828466)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 3
-joint_offset = Transform3D(7.54979e-08, -6.437769e-08, -1, -7.4505797e-09, 1, -6.437769e-08, 1, 7.450584e-09, 7.54979e-08, 0.00018668392, -0.191782, -2.1004524e-05)
-joint_rotation = Vector3(6.437769e-08, -1.5707963, -7.4505797e-09)
-body_offset = Transform3D(-0.9999963, 7.6927245e-07, -2.9057264e-07, -3.4971163e-07, 0.9999965, 5.5655837e-06, -7.748604e-07, 2.8423965e-06, -1.0000018, 0.00018683076, 0.19178131, -2.0459294e-05)
-mass = 1.1976802
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "shin.L"
-joint_constraints/angular_limit_enabled = true
-joint_constraints/angular_limit_upper = 139.99998
-joint_constraints/angular_limit_lower = -4.9999986
-joint_constraints/angular_limit_bias = 0.3
-joint_constraints/angular_limit_softness = 0.9
-joint_constraints/angular_limit_relaxation = 1.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone shin_L" unique_id=60167060]
-shape = SubResource("CapsuleShape3D_xcauf")
-
-[node name="Physical Bone foot_left" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=1131740990]
-transform = Transform3D(-0.09337762, -0.02499434, -0.995317, 0.04781297, -0.99864405, 0.02059222, -0.9944821, -0.045666207, 0.09444605, 0.17588018, -0.007866272, 0.09368999)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.109476e-07, -0.09589418, 3.799796e-07)
-body_offset = Transform3D(0.02416104, 0.0651891, -0.9975769, -0.9376745, 0.34752065, -7.4505806e-08, 0.34667915, 0.9353998, 0.0695211, 0.006251648, 0.03332463, 0.08969957)
-mass = 0.3605648
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "foot_left"
-joint_constraints/x/linear_limit_enabled = true
-joint_constraints/x/linear_limit_upper = 0.0
-joint_constraints/x/linear_limit_lower = 0.0
-joint_constraints/x/linear_limit_softness = 0.7
-joint_constraints/x/linear_spring_enabled = false
-joint_constraints/x/linear_spring_stiffness = 0.0
-joint_constraints/x/linear_spring_damping = 0.0
-joint_constraints/x/linear_equilibrium_point = 0.0
-joint_constraints/x/linear_restitution = 0.5
-joint_constraints/x/linear_damping = 1.0
-joint_constraints/x/angular_limit_enabled = true
-joint_constraints/x/angular_limit_upper = 24.999996
-joint_constraints/x/angular_limit_lower = -24.999996
-joint_constraints/x/angular_limit_softness = 0.5
-joint_constraints/x/angular_restitution = 0.0
-joint_constraints/x/angular_damping = 1.0
-joint_constraints/x/erp = 0.5
-joint_constraints/x/angular_spring_enabled = false
-joint_constraints/x/angular_spring_stiffness = 0.0
-joint_constraints/x/angular_spring_damping = 0.0
-joint_constraints/x/angular_equilibrium_point = 0.0
-joint_constraints/y/linear_limit_enabled = true
-joint_constraints/y/linear_limit_upper = 0.0
-joint_constraints/y/linear_limit_lower = 0.0
-joint_constraints/y/linear_limit_softness = 0.7
-joint_constraints/y/linear_spring_enabled = false
-joint_constraints/y/linear_spring_stiffness = 0.0
-joint_constraints/y/linear_spring_damping = 0.0
-joint_constraints/y/linear_equilibrium_point = 0.0
-joint_constraints/y/linear_restitution = 0.5
-joint_constraints/y/linear_damping = 1.0
-joint_constraints/y/angular_limit_enabled = true
-joint_constraints/y/angular_limit_upper = 15.0
-joint_constraints/y/angular_limit_lower = -15.0
-joint_constraints/y/angular_limit_softness = 0.5
-joint_constraints/y/angular_restitution = 0.0
-joint_constraints/y/angular_damping = 1.0
-joint_constraints/y/erp = 0.5
-joint_constraints/y/angular_spring_enabled = false
-joint_constraints/y/angular_spring_stiffness = 0.0
-joint_constraints/y/angular_spring_damping = 0.0
-joint_constraints/y/angular_equilibrium_point = 0.0
-joint_constraints/z/linear_limit_enabled = true
-joint_constraints/z/linear_limit_upper = 0.0
-joint_constraints/z/linear_limit_lower = 0.0
-joint_constraints/z/linear_limit_softness = 0.7
-joint_constraints/z/linear_spring_enabled = false
-joint_constraints/z/linear_spring_stiffness = 0.0
-joint_constraints/z/linear_spring_damping = 0.0
-joint_constraints/z/linear_equilibrium_point = 0.0
-joint_constraints/z/linear_restitution = 0.5
-joint_constraints/z/linear_damping = 1.0
-joint_constraints/z/angular_limit_enabled = true
-joint_constraints/z/angular_limit_upper = 24.999996
-joint_constraints/z/angular_limit_lower = -24.999996
-joint_constraints/z/angular_limit_softness = 0.5
-joint_constraints/z/angular_restitution = 0.0
-joint_constraints/z/angular_damping = 1.0
-joint_constraints/z/erp = 0.5
-joint_constraints/z/angular_spring_enabled = false
-joint_constraints/z/angular_spring_stiffness = 0.0
-joint_constraints/z/angular_spring_damping = 0.0
-joint_constraints/z/angular_equilibrium_point = 0.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone foot_left" unique_id=1925043602]
-shape = SubResource("BoxShape3D_565wg")
-
-[node name="Physical Bone thigh_right" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=1223905951]
-transform = Transform3D(-0.4581934, -0.2192545, 0.8613863, 0.3905176, -0.92021394, -0.026502019, 0.7984704, 0.32424343, 0.50725865, -0.13645835, 0.6865489, 0.03965879)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.878296e-06, -0.2342577, -3.945134e-05)
-body_offset = Transform3D(-0.99999875, 1.6987324e-06, -9.536743e-07, 1.6987324e-06, 1, 4.723668e-06, 9.834766e-07, 4.708767e-06, -0.9999966, -7.480383e-06, 0.2342577, -3.834814e-05)
-mass = 2.6475039
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "thigh_right"
-joint_constraints/x/linear_limit_enabled = true
-joint_constraints/x/linear_limit_upper = 0.0
-joint_constraints/x/linear_limit_lower = 0.0
-joint_constraints/x/linear_limit_softness = 0.7
-joint_constraints/x/linear_spring_enabled = false
-joint_constraints/x/linear_spring_stiffness = 0.0
-joint_constraints/x/linear_spring_damping = 0.0
-joint_constraints/x/linear_equilibrium_point = 0.0
-joint_constraints/x/linear_restitution = 0.5
-joint_constraints/x/linear_damping = 1.0
-joint_constraints/x/angular_limit_enabled = true
-joint_constraints/x/angular_limit_upper = 49.999992
-joint_constraints/x/angular_limit_lower = -49.999992
-joint_constraints/x/angular_limit_softness = 0.5
-joint_constraints/x/angular_restitution = 0.0
-joint_constraints/x/angular_damping = 1.0
-joint_constraints/x/erp = 0.5
-joint_constraints/x/angular_spring_enabled = false
-joint_constraints/x/angular_spring_stiffness = 0.0
-joint_constraints/x/angular_spring_damping = 0.0
-joint_constraints/x/angular_equilibrium_point = 0.0
-joint_constraints/y/linear_limit_enabled = true
-joint_constraints/y/linear_limit_upper = 0.0
-joint_constraints/y/linear_limit_lower = 0.0
-joint_constraints/y/linear_limit_softness = 0.7
-joint_constraints/y/linear_spring_enabled = false
-joint_constraints/y/linear_spring_stiffness = 0.0
-joint_constraints/y/linear_spring_damping = 0.0
-joint_constraints/y/linear_equilibrium_point = 0.0
-joint_constraints/y/linear_restitution = 0.5
-joint_constraints/y/linear_damping = 1.0
-joint_constraints/y/angular_limit_enabled = true
-joint_constraints/y/angular_limit_upper = 30.0
-joint_constraints/y/angular_limit_lower = -30.0
-joint_constraints/y/angular_limit_softness = 0.5
-joint_constraints/y/angular_restitution = 0.0
-joint_constraints/y/angular_damping = 1.0
-joint_constraints/y/erp = 0.5
-joint_constraints/y/angular_spring_enabled = false
-joint_constraints/y/angular_spring_stiffness = 0.0
-joint_constraints/y/angular_spring_damping = 0.0
-joint_constraints/y/angular_equilibrium_point = 0.0
-joint_constraints/z/linear_limit_enabled = true
-joint_constraints/z/linear_limit_upper = 0.0
-joint_constraints/z/linear_limit_lower = 0.0
-joint_constraints/z/linear_limit_softness = 0.7
-joint_constraints/z/linear_spring_enabled = false
-joint_constraints/z/linear_spring_stiffness = 0.0
-joint_constraints/z/linear_spring_damping = 0.0
-joint_constraints/z/linear_equilibrium_point = 0.0
-joint_constraints/z/linear_restitution = 0.5
-joint_constraints/z/linear_damping = 1.0
-joint_constraints/z/angular_limit_enabled = true
-joint_constraints/z/angular_limit_upper = 49.999992
-joint_constraints/z/angular_limit_lower = -49.999992
-joint_constraints/z/angular_limit_softness = 0.5
-joint_constraints/z/angular_restitution = 0.0
-joint_constraints/z/angular_damping = 1.0
-joint_constraints/z/erp = 0.5
-joint_constraints/z/angular_spring_enabled = false
-joint_constraints/z/angular_spring_stiffness = 0.0
-joint_constraints/z/angular_spring_damping = 0.0
-joint_constraints/z/angular_equilibrium_point = 0.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone thigh_right" unique_id=624419849]
-shape = SubResource("CapsuleShape3D_vie1j")
-
-[node name="Physical Bone shin_R" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=1558816536]
-transform = Transform3D(-0.99362254, 0.024988802, -0.109953806, -0.019785637, -0.9986437, -0.04816069, -0.111008145, -0.045678042, 0.99276924, -0.18307786, 0.2794229, 0.10683812)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 3
-joint_offset = Transform3D(7.5497894e-08, 1.7145067e-07, -1, -4.09782e-08, 1, 1.7145067e-07, 1, 4.0978186e-08, 7.54979e-08, -1.5528272e-05, -0.19179285, -1.3991832e-06)
-joint_rotation = Vector3(-1.7145067e-07, -1.5707963, -4.09782e-08)
-body_offset = Transform3D(-0.99998707, 3.9394945e-07, 7.5399876e-06, 9.718351e-07, 0.99999696, 5.7667494e-06, -9.36538e-06, 4.887581e-06, -1.0000075, -1.5452504e-05, 0.19179225, -4.61936e-07)
-mass = 1.1976802
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "shin.R"
-joint_constraints/angular_limit_enabled = true
-joint_constraints/angular_limit_upper = 139.99998
-joint_constraints/angular_limit_lower = -4.9999986
-joint_constraints/angular_limit_bias = 0.3
-joint_constraints/angular_limit_softness = 0.9
-joint_constraints/angular_limit_relaxation = 1.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone shin_R" unique_id=1233107363]
-shape = SubResource("CapsuleShape3D_xcauf")
-
-[node name="Physical Bone foot_right" type="PhysicalBone3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D" unique_id=1925422549]
-transform = Transform3D(0.09337507, 0.024987783, -0.99531746, 0.04781743, -0.99864393, -0.020585336, -0.9944821, -0.045671362, -0.094443314, -0.17585424, -0.007866287, 0.09370111)
-collision_layer = 32768
-collision_mask = 32769
-joint_type = 5
-joint_offset = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0281801e-06, -0.09589682, 1.965044e-05)
-body_offset = Transform3D(-0.024159886, -0.06518998, -0.99756753, -0.9376797, 0.3475196, 1.5646219e-06, 0.34668174, 0.93540066, -0.069522455, -0.006231934, 0.03332506, 0.089703664)
-mass = 0.3605648
-linear_damp = 0.5
-angular_damp = 3.0
-bone_name = "foot_right"
-joint_constraints/x/linear_limit_enabled = true
-joint_constraints/x/linear_limit_upper = 0.0
-joint_constraints/x/linear_limit_lower = 0.0
-joint_constraints/x/linear_limit_softness = 0.7
-joint_constraints/x/linear_spring_enabled = false
-joint_constraints/x/linear_spring_stiffness = 0.0
-joint_constraints/x/linear_spring_damping = 0.0
-joint_constraints/x/linear_equilibrium_point = 0.0
-joint_constraints/x/linear_restitution = 0.5
-joint_constraints/x/linear_damping = 1.0
-joint_constraints/x/angular_limit_enabled = true
-joint_constraints/x/angular_limit_upper = 24.999996
-joint_constraints/x/angular_limit_lower = -24.999996
-joint_constraints/x/angular_limit_softness = 0.5
-joint_constraints/x/angular_restitution = 0.0
-joint_constraints/x/angular_damping = 1.0
-joint_constraints/x/erp = 0.5
-joint_constraints/x/angular_spring_enabled = false
-joint_constraints/x/angular_spring_stiffness = 0.0
-joint_constraints/x/angular_spring_damping = 0.0
-joint_constraints/x/angular_equilibrium_point = 0.0
-joint_constraints/y/linear_limit_enabled = true
-joint_constraints/y/linear_limit_upper = 0.0
-joint_constraints/y/linear_limit_lower = 0.0
-joint_constraints/y/linear_limit_softness = 0.7
-joint_constraints/y/linear_spring_enabled = false
-joint_constraints/y/linear_spring_stiffness = 0.0
-joint_constraints/y/linear_spring_damping = 0.0
-joint_constraints/y/linear_equilibrium_point = 0.0
-joint_constraints/y/linear_restitution = 0.5
-joint_constraints/y/linear_damping = 1.0
-joint_constraints/y/angular_limit_enabled = true
-joint_constraints/y/angular_limit_upper = 15.0
-joint_constraints/y/angular_limit_lower = -15.0
-joint_constraints/y/angular_limit_softness = 0.5
-joint_constraints/y/angular_restitution = 0.0
-joint_constraints/y/angular_damping = 1.0
-joint_constraints/y/erp = 0.5
-joint_constraints/y/angular_spring_enabled = false
-joint_constraints/y/angular_spring_stiffness = 0.0
-joint_constraints/y/angular_spring_damping = 0.0
-joint_constraints/y/angular_equilibrium_point = 0.0
-joint_constraints/z/linear_limit_enabled = true
-joint_constraints/z/linear_limit_upper = 0.0
-joint_constraints/z/linear_limit_lower = 0.0
-joint_constraints/z/linear_limit_softness = 0.7
-joint_constraints/z/linear_spring_enabled = false
-joint_constraints/z/linear_spring_stiffness = 0.0
-joint_constraints/z/linear_spring_damping = 0.0
-joint_constraints/z/linear_equilibrium_point = 0.0
-joint_constraints/z/linear_restitution = 0.5
-joint_constraints/z/linear_damping = 1.0
-joint_constraints/z/angular_limit_enabled = true
-joint_constraints/z/angular_limit_upper = 24.999996
-joint_constraints/z/angular_limit_lower = -24.999996
-joint_constraints/z/angular_limit_softness = 0.5
-joint_constraints/z/angular_restitution = 0.0
-joint_constraints/z/angular_damping = 1.0
-joint_constraints/z/erp = 0.5
-joint_constraints/z/angular_spring_enabled = false
-joint_constraints/z/angular_spring_stiffness = 0.0
-joint_constraints/z/angular_spring_damping = 0.0
-joint_constraints/z/angular_equilibrium_point = 0.0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone foot_right" unique_id=885776732]
-shape = SubResource("BoxShape3D_565wg")
-
-[node name="LookHead" type="LookAtModifier3D" parent="ZombiConRig/rig/Skeleton3D" index="2" unique_id=314730969]
+[node name="LookHead" type="LookAtModifier3D" parent="ZombiConRig/rig/Skeleton3D" index="1" unique_id=314730969]
 unique_name_in_owner = true
-bone_name = "head"
-bone = 13
+bone_name = "spine"
+bone = 10
+use_angle_limitation = true
+symmetry_limitation = true
+primary_limit_angle = 1.7453293
+primary_damp_threshold = 1.0
+secondary_limit_angle = 0.9599311
+secondary_damp_threshold = 1.0
+
+[node name="DropInRagdoll" type="SkeletonModifier3D" parent="ZombiConRig/rig/Skeleton3D" index="2" unique_id=333609155]
+unique_name_in_owner = true
+process_mode = 0
+process_priority = 0
+process_physics_priority = 0
+process_thread_group = 0
+physics_interpolation_mode = 0
+auto_translate_mode = 0
+editor_description = ""
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+rotation_edit_mode = 0
+rotation_order = 2
+top_level = false
+visible = true
+visibility_parent = NodePath("")
+active = true
+influence = 1.0
+script = ExtResource("4_d60nx")
+collision_layer = 8
+collision_mask = 15
+self_collision = true
+metadata/_custom_type_script = "uid://c6khwrstnhgrd"
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1878822890]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.018615723, 0.7982483, -0.11633301)
@@ -1245,10 +630,25 @@ unique_name_in_owner = true
 root_node = NodePath("%AT/../ZombiConRig")
 tree_root = SubResource("AnimationNodeBlendTree_vyfcd")
 anim_player = NodePath("../ZombiConRig/AnimationPlayer")
+parameters/zombie_sm/hurt_blend/blend_position = Vector2(0, 0.9908676)
+parameters/zombie_sm/hurt_blend/observer = null
 parameters/flinch/active = false
 parameters/flinch/internal_active = false
 parameters/flinch/request = 0
-parameters/flinch_var/blend_position = Vector2(1, -1)
+parameters/flinch/observer = null
+parameters/flinch_var/blend_position = Vector2(0.996367, 0.030075192)
+parameters/flinch_var/observer = null
+parameters/attack/active = false
+parameters/attack/internal_active = false
+parameters/attack/request = 0
+parameters/attack/observer = null
+parameters/attack_var/blend_position = Vector2(0, -1)
+parameters/attack_var/observer = null
+parameters/grab/active = false
+parameters/grab/internal_active = false
+parameters/grab/request = 0
+parameters/grab/observer = null
+parameters/TimeScale/scale = 1.0
 
 [node name="StateMachine" type="Node" parent="." unique_id=458763200 node_paths=PackedStringArray("initial_state")]
 unique_name_in_owner = true
@@ -1260,9 +660,17 @@ metadata/_custom_type_script = "uid://bdvwfusieb1kp"
 script = ExtResource("5_2prmj")
 metadata/_custom_type_script = "uid://x4q5vux02ext"
 
+[node name="IdleSounds" type="Timer" parent="StateMachine/idle" unique_id=404486793]
+unique_name_in_owner = true
+
 [node name="chase" type="Node" parent="StateMachine" unique_id=2112885450]
 script = ExtResource("6_gqrt2")
+grab_range = 1.0
 metadata/_custom_type_script = "uid://dlwnlq8kgxa0k"
+
+[node name="claw_timer" type="Timer" parent="StateMachine/chase" unique_id=666259975]
+unique_name_in_owner = true
+one_shot = true
 
 [node name="death" type="Node" parent="StateMachine" unique_id=744506794]
 script = ExtResource("7_7swl1")
@@ -1271,7 +679,7 @@ metadata/_custom_type_script = "uid://dlwnlq8kgxa0k"
 
 [node name="stagger" type="Node" parent="StateMachine" unique_id=980509553]
 script = ExtResource("8_rmmfx")
-knockback_distance = 1.5
+knockback_distance = 3.0
 metadata/_custom_type_script = "uid://dlwnlq8kgxa0k"
 
 [node name="stun" type="Node" parent="StateMachine" unique_id=1962564628]
@@ -1283,28 +691,49 @@ script = ExtResource("10_jggds")
 grab_anchor = NodePath("../../GrabPoint")
 metadata/_custom_type_script = "uid://dlwnlq8kgxa0k"
 
+[node name="HurtGrab" type="Timer" parent="StateMachine/grab" unique_id=1568252792]
+unique_name_in_owner = true
+wait_time = 0.2
+
+[node name="recover" type="Node" parent="StateMachine" unique_id=1325680696]
+script = ExtResource("11_txc5v")
+metadata/_custom_type_script = "uid://dlwnlq8kgxa0k"
+
+[node name="hurt" type="Node" parent="StateMachine" unique_id=1675637042]
+script = ExtResource("13_j7imv")
+hurt_time = 2.4
+metadata/_custom_type_script = "uid://dlwnlq8kgxa0k"
+
+[node name="HurtTimer" type="Timer" parent="StateMachine/hurt" unique_id=1332291462]
+unique_name_in_owner = true
+one_shot = true
+
+[node name="turn" type="Node" parent="StateMachine" unique_id=164986477]
+script = ExtResource("14_trn1")
+metadata/_custom_type_script = "uid://dlwnlq8kgxa0k"
+
 [node name="Nav" type="NavigationAgent3D" parent="." unique_id=1055674229]
 unique_name_in_owner = true
-debug_enabled = true
+avoidance_enabled = true
+radius = 0.3
+neighbor_distance = 1.0
 
 [node name="Vision" type="Node" parent="." unique_id=638560868 node_paths=PackedStringArray("eye")]
 unique_name_in_owner = true
 script = ExtResource("4_v35a5")
-eye = NodePath("..")
-sight_mask = 15
+eye = NodePath("../Eye")
+sight_mask = 9
+lost_after_checks = 15
 
-[node name="RagdollComponent" type="Node" parent="." unique_id=233937444 node_paths=PackedStringArray("body", "simulator", "pelvis")]
+[node name="RagdollComponent" type="Node" parent="." unique_id=233937444 node_paths=PackedStringArray("body")]
 unique_name_in_owner = true
 script = ExtResource("11_dvdev")
 body = NodePath("..")
-simulator = NodePath("../ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D")
-pelvis = NodePath("../ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D/Physical Bone pelvis")
-rest_speed = 0.5
+rest_speed = 0.8
 
 [node name="HITBOXES" type="Node3D" parent="." unique_id=684569482]
 
 [node name="Physical Bone spine" type="BoneAttachment3D" parent="HITBOXES" unique_id=2093495140]
-transform = Transform3D(-0.99827504, 0.013031014, 0.057246134, 6.519258e-08, 0.97505724, -0.2219525, -0.05871053, -0.22156958, -0.9733754, -0.00024587798, 0.97934747, -0.041442327)
 bone_name = "spine"
 bone_idx = 10
 use_external_skeleton = true
@@ -1321,7 +750,6 @@ shape = SubResource("BoxShape3D_a1fd2")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone neck" type="BoneAttachment3D" parent="HITBOXES" unique_id=1504161012 groups=["zombie_head"]]
-transform = Transform3D(-0.99827504, 0.052926168, 0.025412476, -1.8559648e-07, 0.4328377, -0.9014714, -0.058710925, -0.8999166, -0.432091, 0.013681189, 1.4499192, -0.27824774)
 bone_name = "head"
 bone_idx = 13
 use_external_skeleton = true
@@ -1338,7 +766,6 @@ shape = SubResource("BoxShape3D_txc5v")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone upper_arm_left" type="BoneAttachment3D" parent="HITBOXES" unique_id=1129562122]
-transform = Transform3D(0.33131507, 0.13515697, -0.9337895, 0.04979089, -0.9908124, -0.12574437, -0.94220537, -0.004833093, -0.33500051, 0.212165, 1.364656, -0.15067732)
 bone_name = "upper_arm_right"
 bone_idx = 22
 use_external_skeleton = true
@@ -1355,7 +782,6 @@ shape = SubResource("CapsuleShape3D_565wg")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone forearm_left" type="BoneAttachment3D" parent="HITBOXES" unique_id=642462362]
-transform = Transform3D(0.21833058, 0.18765163, 0.9576628, -0.0057337643, -0.9810738, 0.19354613, 0.97585744, -0.047748215, -0.21312253, -0.20786032, 1.1103059, -0.16482015)
 bone_name = "forearm_left"
 bone_idx = 16
 use_external_skeleton = true
@@ -1372,7 +798,6 @@ shape = SubResource("CapsuleShape3D_25ber")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone hand_left" type="BoneAttachment3D" parent="HITBOXES" unique_id=707128649]
-transform = Transform3D(0.5999006, -8.666795e-05, 0.80007416, -0.17277405, -0.9764183, 0.12944129, 0.781196, -0.21588418, -0.58576924, -0.15647338, 0.84164685, -0.17789564)
 bone_name = "hand_left"
 bone_idx = 17
 use_external_skeleton = true
@@ -1389,7 +814,6 @@ shape = SubResource("CapsuleShape3D_jr12g")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone upper_arm_right" type="BoneAttachment3D" parent="HITBOXES" unique_id=1024307202]
-transform = Transform3D(0.33131507, 0.13515697, -0.9337895, 0.04979089, -0.9908124, -0.12574437, -0.94220537, -0.004833093, -0.33500051, 0.212165, 1.364656, -0.15067732)
 bone_name = "upper_arm_right"
 bone_idx = 22
 use_external_skeleton = true
@@ -1406,7 +830,6 @@ shape = SubResource("CapsuleShape3D_cwcu1")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone forearm_right" type="BoneAttachment3D" parent="HITBOXES" unique_id=656886412]
-transform = Transform3D(0.24993558, -0.11960654, -0.96084666, 0.06280433, -0.98824906, 0.13935421, -0.9662235, -0.09517476, -0.23948665, 0.24659261, 1.1122732, -0.15190837)
 bone_name = "forearm_right"
 bone_idx = 23
 use_external_skeleton = true
@@ -1423,7 +846,6 @@ shape = SubResource("CapsuleShape3D_ocred")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone hand_right" type="BoneAttachment3D" parent="HITBOXES" unique_id=47655123]
-transform = Transform3D(0.5997668, -0.0006407676, -0.8001744, 0.17242062, -0.97640485, 0.13001885, -0.7813776, -0.2159474, -0.58550465, 0.21383938, 0.8416496, -0.1779712)
 bone_name = "hand_right"
 bone_idx = 24
 use_external_skeleton = true
@@ -1440,7 +862,6 @@ shape = SubResource("CapsuleShape3D_i8aj6")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone thigh_left" type="BoneAttachment3D" parent="HITBOXES" unique_id=1270101863 groups=["zombie_legs_left"]]
-transform = Transform3D(-0.87932056, -0.21926992, 0.42275217, 0.04239901, -0.9202177, -0.3891051, 0.47434193, -0.32422218, 0.81846505, -0.085372545, 0.9052526, -0.020058721)
 bone_name = "thigh_left"
 bone_idx = 28
 use_external_skeleton = true
@@ -1457,7 +878,6 @@ shape = SubResource("CapsuleShape3D_tvtx3")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone shin_L" type="BoneAttachment3D" parent="HITBOXES" unique_id=1090081775 groups=["zombie_legs_left"]]
-transform = Transform3D(-0.9936249, 0.024993874, 0.10996503, -0.019789994, -0.99864745, 0.048150152, 0.11101884, 0.04566964, 0.99276674, -0.1881096, 0.47409248, -0.17197022)
 bone_name = "shin.L"
 bone_idx = 29
 use_external_skeleton = true
@@ -1474,7 +894,6 @@ shape = SubResource("CapsuleShape3D_btx7x")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone thigh_right" type="BoneAttachment3D" parent="HITBOXES" unique_id=726314559 groups=["zombie_legs_right"]]
-transform = Transform3D(-0.4581926, 0.21925114, 0.86139077, -0.39051953, -0.92021334, 0.026498154, 0.7984713, -0.32424715, 0.5072579, 0.08488081, 0.90525264, -0.020058759)
 bone_name = "thigh_right"
 bone_idx = 31
 use_external_skeleton = true
@@ -1491,7 +910,6 @@ shape = SubResource("CapsuleShape3D_wlhaj")
 debug_color = Color(1, 0, 0, 1)
 
 [node name="Physical Bone shin_R" type="BoneAttachment3D" parent="HITBOXES" unique_id=601800178 groups=["zombie_legs_right"]]
-transform = Transform3D(-0.9936344, -0.024987942, -0.10996047, 0.019784471, -0.998647, 0.04815472, -0.11101869, 0.045673374, 0.99276114, 0.18760905, 0.47409457, -0.17198198)
 bone_name = "shin.R"
 bone_idx = 32
 use_external_skeleton = true
@@ -1511,18 +929,60 @@ debug_color = Color(1, 0, 0, 1)
 unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.80438113)
 
-[node name="ZombieHitReaction" type="Node" parent="." unique_id=1986730063 node_paths=PackedStringArray("ragdoll", "simulator", "skeleton")]
-script = ExtResource("13_txc5v")
-ragdoll = NodePath("../RagdollComponent")
-simulator = NodePath("../ZombiConRig/rig/Skeleton3D/PhysicalBoneSimulator3D")
-skeleton = NodePath("../ZombiConRig/rig/Skeleton3D")
+[node name="Eye" type="Marker3D" parent="." unique_id=472503115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5091025, 0)
+
+[node name="preview" type="Marker3D" parent="." unique_id=1396973037]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.08819038, 1.187858, 0.35644358)
+
+[node name="death_sound" type="AudioStreamPlayer3D" parent="." unique_id=987984713]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_yl6xi")
+max_distance = 5.0
+bus = &"Zombies"
+
+[node name="zombie_sounds" type="AudioStreamPlayer3D" parent="." unique_id=1239197608]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_565wg")
+volume_db = -10.0
+max_distance = 5.0
+bus = &"Zombies"
+
+[node name="seen_sound" type="AudioStreamPlayer3D" parent="." unique_id=1798890083]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_vyfcd")
+max_distance = 5.0
+bus = &"Zombies"
+
+[node name="hurt_sound" type="AudioStreamPlayer3D" parent="." unique_id=2005629501]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_o70cy")
+max_distance = 5.0
+bus = &"Zombies"
+
+[node name="attack_sound" type="AudioStreamPlayer3D" parent="." unique_id=1214253108]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamRandomizer_n7tls")
+max_distance = 5.0
+bus = &"Zombies"
+
+[node name="grab_sound" type="AudioStreamPlayer3D" parent="." unique_id=1693532894]
+unique_name_in_owner = true
+stream = SubResource("AudioStreamInteractive_o70cy")
+max_distance = 5.0
+bus = &"Zombies"
 
 [connection signal="pushed" from="." to="StateMachine/stagger" method="_on_zombie_pushed"]
+[connection signal="pushed" from="." to="StateMachine/stun" method="_on_zombie_pushed"]
 [connection signal="animation_finished" from="AT" to="StateMachine/stagger" method="_on_at_animation_finished"]
+[connection signal="timeout" from="StateMachine/idle/IdleSounds" to="StateMachine/idle" method="_on_idle_sounds_timeout"]
+[connection signal="timeout" from="StateMachine/grab/HurtGrab" to="StateMachine/grab" method="_on_hurt_timer_timeout"]
 [connection signal="target_reached" from="Nav" to="StateMachine/chase" method="_on_nav_target_reached"]
+[connection signal="velocity_computed" from="Nav" to="StateMachine/chase" method="_on_nav_velocity_computed"]
 [connection signal="target_lost" from="Vision" to="StateMachine/chase" method="_on_vision_target_lost"]
 [connection signal="target_spotted" from="Vision" to="StateMachine/idle" method="_on_vision_target_spotted"]
+[connection signal="animation_face" from="RagdollComponent" to="StateMachine/stun" method="_on_ragdoll_component_animation_face"]
 [connection signal="ragdoll_started" from="RagdollComponent" to="." method="_on_ragdoll_component_ragdoll_started"]
-[connection signal="recovered" from="RagdollComponent" to="." method="_on_ragdoll_component_recovered"]
+[connection signal="recovered" from="RagdollComponent" to="StateMachine/stun" method="_on_ragdoll_component_recovered"]
 
 [editable path="ZombiConRig"]

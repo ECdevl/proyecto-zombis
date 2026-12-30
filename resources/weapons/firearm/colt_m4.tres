@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="Weapon" format=3 uid="uid://cigqyh5hpc4ym"]
+
+[ext_resource type="Script" uid="uid://cg2alhn207kxn" path="res://scripts/inventory/descriptors/item_descriptor.gd" id="1_bnwff"]
+[ext_resource type="PackedScene" uid="uid://cm7x3d8enwydp" path="res://assets/models/weapons/firearm/ColtM4Ring.glb" id="2_fbxyp"]
+[ext_resource type="Script" uid="uid://dbklk7rcbx4yy" path="res://scripts/inventory/descriptors/weapon.gd" id="2_ln4rw"]
+[ext_resource type="PackedScene" uid="uid://ctl11jyxqkyul" path="res://scenes/weapons/firearm/vm_M$.tscn" id="3_ln4rw"]
+
+[resource]
+script = ExtResource("2_ln4rw")
+ammo_type = 2
+weapon_type = 2
+max_bullets = 150
+mag_size = 30
+recoil_kick = Vector2(2, 0)
+weapon_handle = 1
+viewmodel_model = ExtResource("3_ln4rw")
+damage = 5.0
+fire_rate = 0.1
+weapon_range = 500.0
+item_name = "Colt M4"
+dimensions = Vector2i(4, 2)
+item_mesh = ExtResource("2_fbxyp")
+metadata/_custom_type_script = "uid://dbklk7rcbx4yy"

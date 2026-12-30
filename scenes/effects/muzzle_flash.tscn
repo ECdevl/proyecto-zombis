@@ -12,9 +12,6 @@ emission = Color(1, 0.85490197, 0, 1)
 emission_texture = ExtResource("2_tmmjm")
 billboard_mode = 3
 billboard_keep_scale = true
-particles_anim_h_frames = 1
-particles_anim_v_frames = 1
-particles_anim_loop = false
 
 [sub_resource type="Curve" id="Curve_tmmjm"]
 _data = [Vector2(0, 0.1460675), 0.0, 0.0, 0, 0, Vector2(0.34090912, 0), 0.0, 0.0, 0, 0]

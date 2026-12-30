@@ -1,73 +1,83 @@
 extends Node
 class_name WeaponController
-## Centraliza TODA la lógica de gameplay del arma equipada: disparo (raycast),
-## munición, recarga, recoil y las animaciones que le corresponden al arma.
-## Los States (idle, aim) NUNCA calculan esto por su cuenta — solo llaman
-## a las funciones públicas de acá (shoot(), reload(), swing()).
 
-signal gun_fired(ammo:Weapon.AMMO_TYPE)
-signal ammo_consumed(item:AmmoItemDescriptor)
+signal gun_fired(ammo: Weapon.AMMO_TYPE)
+signal ammo_consumed(item: AmmoItemDescriptor)
 
 var player: Player
-## Lo que se tiene en mano: Weapon (fuego) o Melee. Para lo propio de cada uno, castear.
 var current_weapon: EquippableDescriptor
-var reloading : bool = false
-
-@onready var fire_rate: Timer = %FireRate
-
-
-@export var ads_visual_kick_multiplier: float = 0.01
-var ads_visual_offset: Vector3 = Vector3.ZERO
-var recoil_current: Vector2 = Vector2.ZERO
-
-var weapon_visual_offset: Vector3 = Vector3.ZERO
-var weapon_base_position: Vector3 = Vector3.ZERO
-
-var bullets_available : Array[ItemDescriptor]
-@onready var ui: UI = %UI
+var reloading: bool = false
+var swing_index: int = 0
 
 @export var view_punch: ViewPunch
-var ammo_source: PlayerCarriedInventories  # asignar en el inspector → PlayerContainers
-var push_enabled : bool = true
-func get_reserve_ammo() -> int:
-	var gun := current_weapon as Weapon
-	if not gun or not ammo_source:
-		return 0
 
-	return ammo_source.count_ammo(gun.ammo_type)
+var weapon_node: Node3D
+var weapon_ap: AnimationPlayer
+var viewmodel_gun: ViewmodelGun
+var weapon_muzzle: Node3D
 
-func _ready() -> void:
-	player = owner
-	player.weapon_changed.connect(_on_weapon_changed)
-	await ui.ready
-	ammo_source = get_tree().get_first_node_in_group("ammo_source")
+var ammo_source: PlayerCarriedInventories
+var push_enabled: bool = true
 
+var _reload_token: int = 0
+var _weapon_lowered: bool = false
+var _lower_tween: Tween
 
+@onready var fire_rate: Timer = %FireRate
+@onready var gun_audio: AudioStreamPlayer = %AudioStreamPlayer3D
+@onready var push_hitbox: Area3D = %PushHitbox
+@onready var push_time: Timer = %pushTime
+@onready var push_sound: AudioStreamPlayer = %push
 
-var playback : AnimationNodeStateMachinePlayback
-
-var weapon_ap : AnimationPlayer
-
-var weapon_node: Node3D  # nuevo: guarda el modelo instanciado
 const MUZZLE_FLASH = preload("uid://ctoelcfhcmm8g")
 
+
+func _ready() -> void:
+	player = owner as Player
+	player.weapon_changed.connect(_on_weapon_changed)
+	ammo_source = player.inventory
+
+
+func get_reserve_ammo() -> int:
+	var gun: Weapon = current_weapon as Weapon
+	if gun == null or ammo_source == null:
+		return 0
+	return ammo_source.count_ammo(gun.ammo_type)
+
+
+func _abort_operation() -> void:
+	_reload_token += 1
+	reloading = false
+
+
 func _free_weapon() -> void:
-	var old := player.weapon_pivot.get_node_or_null("gun")
-	if old:
-		old.name = "gun_old"  # libera el nombre "gun" antes del queue_free (ver nota)
-		old.queue_free()
+	_abort_operation()
+	for child in player.weapon_pivot.get_children():
+		if child.name.begins_with("gun") or child == player.current_viewmodel:
+			child.name = "gun_old"
+			child.queue_free()
+	player.current_viewmodel = null
+	player.viewmodel_ap = null
+	weapon_ap = null
+	viewmodel_gun = null
+	weapon_node = null
+	if is_instance_valid(player.armsy):
+		player.armsy.show()
+
 
 func _on_weapon_changed(gun: EquippableDescriptor) -> void:
+	_abort_operation()
 	current_weapon = gun
+	_weapon_lowered = false
+	if _lower_tween != null and _lower_tween.is_running():
+		_lower_tween.kill()
 	player.ads_controller.aiming = false
-	if not gun:
-		# Solo hay animación de guardado si el viewmodel tiene "draw" (las armas de fuego).
-		if weapon_ap and weapon_ap.has_animation("draw"):
-			weapon_ap.play_backwards("draw")
-			player.playback.start("pistol_undraw")
-			await weapon_ap.animation_finished
+	if gun == null:
 		_free_weapon()
-		player.playback.start("idle")
+		if is_instance_valid(player.armsy):
+			player.armsy.show()
+		if player.arms_animator != null:
+			player.arms_animator.play_base(&"idle")
 		return
 	if gun.viewmodel_model == null:
 		push_error("%s: falta viewmodel_model" % gun.item_name)
@@ -76,207 +86,310 @@ func _on_weapon_changed(gun: EquippableDescriptor) -> void:
 	_free_weapon()
 	weapon_node = gun.viewmodel_model.instantiate()
 	weapon_node.name = "gun"
-	weapon_ap = weapon_node.get_node_or_null("AnimationPlayer")  # puede no existir (ej: cuchillo)
-	player.armsy.add_sibling(weapon_node)
-	weapon_node.global_transform = player.armsy.global_transform
-	var muzzle_point = weapon_node.find_child("Muzzle",true)
-	if muzzle_point:
-		var muzzle_particle = MUZZLE_FLASH.instantiate()
-		muzzle_point.add_child(muzzle_particle)
+	player.weapon_pivot.add_child(weapon_node)
+	weapon_node.global_transform = player.weapon_pivot.global_transform
+	if is_instance_valid(player.armsy):
+		player.armsy.hide()
+	player.current_viewmodel = weapon_node
+	viewmodel_gun = weapon_node as ViewmodelGun
+	if viewmodel_gun == null:
+		var guns: Array[Node] = weapon_node.find_children("*", "ViewmodelGun", true, false)
+		if not guns.is_empty():
+			viewmodel_gun = guns[0] as ViewmodelGun
+	weapon_ap = weapon_node.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	if weapon_ap == null:
+		weapon_ap = weapon_node.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	player.viewmodel_ap = weapon_ap
 	
 
-	var firearm := gun as Weapon
-	if player.animation_tree:
-		playback = player.animation_tree["parameters/player_sm/playback"]
-		if firearm and weapon_ap:
-			weapon_ap.play("draw")
-			match firearm.weapon_type:
-				Weapon.WEAPON_TYPE.PISTOL:
-					playback.start("pistol_draw")
-					
-					
+	var muzzle_point: Variant = weapon_node.find_child("Muzzle", true)
+	if muzzle_point:
+		var muzzle_particle: Node = MUZZLE_FLASH.instantiate()
+		muzzle_point.add_child(muzzle_particle)
 
-
-	var melee := gun as Melee
-	if melee:
-		if melee.swings.size() > Melee.MAX_SWINGS:
-			push_warning("%s: tiene %d swings, el máximo es %d" % [melee.item_name, melee.swings.size(), Melee.MAX_SWINGS])
-		weapon_ap.play("draw")
-		if melee.weapon_handle == Weapon.Handle.ONE:
-			playback.start("one_hand_draw")
-		elif melee.weapon_handle == Weapon.Handle.TWO:
-			playback.start("two_hand_draw")
-	if firearm:
+	_play_viewmodel_anim(&"draw", true)
+	var firearm: Weapon = gun as Weapon
+	if firearm != null:
 		firearm.ammo_requested.emit()
 	await get_tree().process_frame
 	_register_sight(weapon_node, weapon_ap)
 
 
-## Espera a que termine el "draw" y recién ahí registra la mira.
 func _register_sight(model: Node3D, ap: AnimationPlayer) -> void:
-	if ap and ap.is_playing():
+	if not is_instance_valid(model):
+		return
+	if viewmodel_gun != null and viewmodel_gun.sm_playback != null:
+		if viewmodel_gun.sm_playback.is_playing() and viewmodel_gun.sm_playback.get_current_node() == &"draw":
+			await viewmodel_gun.sm_playback.state_finished
+	elif is_instance_valid(ap) and ap.is_playing():
 		await ap.animation_finished
 	if not is_instance_valid(model):
-		return  # El arma se cambió mientras esperábamos
-	var aim_point := model.find_child("aim_point", true, false) as Node3D
-	if aim_point:
+		return
+	var aim_point: Node3D = model.find_child("aim_point", true, false) as Node3D
+	if aim_point != null:
 		player.ads_controller.set_sight(aim_point)
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("punch"):
-		if push_time.time_left > 0:
-			return
-		if player.animation_tree:
-			player.animation_tree["parameters/punch/request"]  = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+	if not player.can_act():
+		return
+	if not event.is_action_pressed("punch"):
+		return
+	if push_time.time_left > 0.0:
+		return
+	if current_weapon == null:
+		var tree: AnimationTree = player.animation_tree
+		if tree != null:
+			tree["parameters/punch/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+	else:
+		_play_viewmodel_anim(&"punch", true)
+	push()
+	push_time.start()
 
 
-		push()
-		push_time.start()
-func _physics_process(delta: float) -> void:
-	var gun := current_weapon as Weapon
-	# recoil de cámara (pitch/yaw)
-	if recoil_current != Vector2.ZERO and gun:
-		var previous_recoil := recoil_current
-		recoil_current = recoil_current.lerp(Vector2.ZERO, delta * gun.recoil_recovery_speed)
-		var recoil_delta := recoil_current - previous_recoil
-		player.pitch.rotation.x -= deg_to_rad(recoil_delta.x)
-		player.yaw.rotation.y -= deg_to_rad(recoil_delta.y)
-
-	# kick visual de la mira (ads_reference), se recupera solo
-	if ads_visual_offset != Vector3.ZERO and gun:
-		ads_visual_offset = ads_visual_offset.lerp(Vector3.ZERO, delta * gun.recoil_recovery_speed)
+func _physics_process(_delta: float) -> void:
+	pass
 
 
+func attack() -> void:
+	if not player.can_act() or current_weapon == null:
+		return
+	var gun: Weapon = current_weapon as Weapon
+	if gun != null:
+		shoot_firearm(gun)
+		return
+	var melee: Melee = current_weapon as Melee
+	if melee != null:
+		await swing_melee(melee)
 
 
-## Único punto de entrada para disparar. idle.gd y aim.gd llaman a esto,
-## nunca duplican esta lógica.
-func shoot() -> bool:
-	var gun := current_weapon as Weapon
+func shoot() -> void:
+	await attack()
+
+
+func swing() -> void:
+	await attack()
+
+
+func shoot_firearm(gun: Weapon) -> void:
 	if reloading:
-		return false
-	if not gun:
-		return false
+		return
 	if fire_rate.time_left != 0.0:
-		return false
+		return
 	if gun.curr_bullets <= 0:
-		return false
+		return
 
-	await get_tree().process_frame
 	gun.curr_bullets -= 1
 	fire_rate.start(gun.fire_rate)
-	#player.viewmodel.get_node("muzzle_flash_bone").get_child(0).start_effect()
-	if player.animation_tree:
-		match Weapon.WEAPON_TYPE.PISTOL:
-			Weapon.WEAPON_TYPE.PISTOL:
-				playback.start("pistol_shoot",true)
-				weapon_ap.stop()
-				weapon_ap.play("shoot")
-
-
+	_play_viewmodel_anim(&"shoot", true)
 	gun_fired.emit(gun.ammo_type)
-	_apply_recoil()
-	load_projectile(gun.damage,gun.weapon_range)
-	if get_tree().get_first_node_in_group("muzzle"):
-		get_tree().get_first_node_in_group("muzzle").start_effect()
-	return true
-const PROJECTILE = preload("uid://bct0h10f6qq3m")
-
-func load_projectile(damage:float,range:float) -> void:
-	var projectile : Projectile = PROJECTILE.instantiate()
-
-	if weapon_node:
-		weapon_node.find_child("Muzzle",true).add_child(projectile)
-	projectile.set_projectile(damage,range)
-	if weapon_node:
-		projectile.global_position = weapon_node.find_child("Muzzle",true).global_position
+	apply_recoil(gun)
+	_spawn_firearm_projectile(gun)
+	var muzzle: Node = get_tree().get_first_node_in_group("muzzle")
+	if muzzle != null and muzzle.has_method("start_effect"):
+		muzzle.start_effect()
 
 
-func update_inventory_ammo(item:Variant) -> void:
+func _spawn_firearm_projectile(gun: Weapon) -> void:
+	if weapon_node == null:
+		return
+	var projectile: Projectile = gun.create_projectile(weapon_node)
+	if projectile == null:
+		return
+	weapon_muzzle = null
+	var muzzle: Node = weapon_node.find_child("Muzzle", true, false)
+	if muzzle is Node3D:
+		weapon_muzzle = muzzle as Node3D
+		projectile.global_position = weapon_muzzle.global_position
+
+
+
+func reload() -> void:
+	
+	var gun: Weapon = current_weapon as Weapon
+	if gun == null:
+		return
+	if reloading:
+		return
+	if not player.can_perform(&"reload"):
+		return
+	if weapon_node == null or not weapon_node.is_visible_in_tree():
+		return
+	var missing: int = gun.mag_size - gun.curr_bullets
+	if missing <= 0 or get_reserve_ammo() <= 0:
+		_play_viewmodel_anim(&"idle")
+		return
+	var is_holding :bool = false
+	_reload_token += 1
+	var token: int = _reload_token
+	reloading = true
+	player.held_viewmodel_controller.vm_hide()
+	if viewmodel_gun.one_hand and viewmodel_gun.can_one_hand:
+		viewmodel_gun.stop_one_hand()
+		is_holding = true
+		
+	_play_reload_animation(gun)
+	while token == _reload_token and current_weapon == gun and is_instance_valid(weapon_node):
+		var t: float = gun.get_reload_time(weapon_ap)
+		if t <= 0.0:
+			t = 1.0
+		await get_tree().create_timer(t).timeout
+		if token != _reload_token or current_weapon != gun:
+			return
+		missing = gun.mag_size - gun.curr_bullets
+		if missing <= 0 or get_reserve_ammo() <= 0:
+			break
+		if gun.bullet_per_reload == 0:
+			gun.curr_bullets += ammo_source.take_ammo(gun.ammo_type, missing)
+			break
+		var ammo_taken: int = ammo_source.take_ammo(gun.ammo_type, gun.bullet_per_reload)
+		if ammo_taken <= 0:
+			break
+		gun.curr_bullets += ammo_taken
+		if gun.curr_bullets >= gun.mag_size:
+			break
+		_play_reload_animation(gun)
+		
+
+	if token != _reload_token:
+		return
+	reloading = false
+	_play_viewmodel_anim(&"idle")
+	player.held_viewmodel_controller.vm_show()
+	if is_holding:
+		viewmodel_gun.play_one_hand()
+
+func _play_reload_animation(gun: Weapon) -> void:
+	_play_viewmodel_anim(&"reload", true)
+
+
+
+func swing_melee(melee: Melee) -> void:
+	if melee.swings.is_empty():
+		return
+	if fire_rate.time_left != 0.0:
+		return
+	if viewmodel_gun == null and not is_instance_valid(weapon_ap):
+		return
+	if is_viewmodel_swing_active():
+		return
+
+	if swing_index >= melee.swings.size():
+		swing_index = 0
+	var swing_data: SwingData = melee.swings[swing_index]
+	swing_index += 1
+	_play_viewmodel_anim(swing_data.animation, true)
+	fire_rate.start(melee.fire_rate)
+
+	await get_tree().create_timer(swing_data.hit_time).timeout
+	if not is_instance_valid(self) or current_weapon != melee:
+		return
+	if view_punch != null:
+		view_punch.punch(Vector2(swing_data.recoil_kick.x, swing_data.recoil_kick.y))
+	_play_viewmodel_anim(&"idle")
+
+	var hit: MeleeProjectile = MeleeProjectile.new()
+	player.add_child(hit)
+	hit.setup(melee, swing_data, player)
+
+
+func update_inventory_ammo(item: Variant) -> void:
 	await get_tree().process_frame
-	if current_weapon:
-		if item is EquippableDescriptor:
-			if item == current_weapon:
-				player.weapon_changed.emit(null)
-				return
-		elif item is PickableItem:
-			if item.item_descriptor == current_weapon:
-				player.weapon_changed.emit(null)
-				return
-		var firearm := current_weapon as Weapon
-		if firearm:
-			firearm.ammo_requested.emit()
+	if current_weapon == null or not is_instance_valid(player):
+		return
+	var descriptor: ItemDescriptor = null
+	if item is EquippableDescriptor:
+		descriptor = item as ItemDescriptor
+	elif item is PickableItem:
+		descriptor = (item as PickableItem).item_descriptor as ItemDescriptor
+	else:
+		return
+	if descriptor == current_weapon:
+		player.weapon_changed.emit(null)
+		return
+	var firearm: Weapon = current_weapon as Weapon
+	if firearm != null:
+		firearm.ammo_requested.emit()
 
 
-func _apply_recoil() -> void:
-	var gun := current_weapon as Weapon
+func apply_recoil(gun: Weapon) -> void:
 	if view_punch == null or gun == null:
 		return
-	var kick := gun.recoil_kick
+	var kick: Vector2 = gun.recoil_kick
 	view_punch.punch(Vector2(kick.x, randf_range(-kick.y, kick.y)))
 
 
-## Golpe cuerpo a cuerpo: elige un swing al azar, lo anima y espera el momento del golpe.
-func swing() -> bool:
-	var melee := current_weapon as Melee
-	if not melee or melee.swings.is_empty() or not playback:
-		return false
-	if fire_rate.time_left != 0.0:
-		return false
-
-	var swing_data: SwingData = melee.swings.pick_random()
-	match melee.weapon_handle:
-		melee.Handle.ONE:
-			playback.start("one_hand_"+swing_data.animation)
-		melee.Handle.TWO:
-			playback.start("two_hand_"+swing_data.animation)
-	weapon_ap.play(swing_data.animation,.1)
-	fire_rate.start(melee.fire_rate)
-	await get_tree().create_timer(swing_data.hit_time).timeout
-	weapon_ap.play("idles",-1)
-	match melee.weapon_handle:
-		melee.Handle.ONE:
-			playback.travel("one_hand_idle")
-		melee.Handle.TWO:
-			playback.travel("two_hand_idle")
-	if current_weapon != melee:
-		return false  # se cambió de arma durante el swing
-
-	# Paso 2: acá se crea el golpe (MeleeProjectile) usando melee y swing_data.
-	var hit := MeleeProjectile.new()
-	player.add_child(hit)
-	hit.setup(melee, swing_data,player)
-	return true
-
-@onready var push_hitbox: Area3D = %PushHitbox
-@onready var push_time: Timer = %pushTime
-
 func push() -> void:
+	push_sound.play()
+	if current_weapon != null:
+		await get_tree().create_timer(current_weapon.push_time).timeout
 	if not push_enabled:
 		return
 	for c in push_hitbox.get_overlapping_bodies():
 		if c is Zombie:
 			c.push(c.global_position - player.global_position)
 
-func reload() -> void:
-	var gun := current_weapon as Weapon
-	if not gun or gun.weapon_type == Weapon.WEAPON_TYPE.MELEE:
+
+
+
+## Baja o sube el viewmodel del arma mientras hay otro viewmodel contextual activo.
+## Si el asset no trae clips `lower`/`raise`, se desplaza el nodo en Y.
+func set_lowered(lowered: bool) -> void:
+	if _weapon_lowered == lowered:
 		return
-	var missing: int = gun.mag_size - gun.curr_bullets
-	if missing <= 0 or get_reserve_ammo() <= 0:
+	_weapon_lowered = lowered
+	if viewmodel_gun != null:
+		viewmodel_gun.stop_one_hand()
+
+		
+	if lowered and player != null and player.ads_controller != null:
+		player.ads_controller.aiming = false
+	if _lower_tween != null and _lower_tween.is_running():
+		_lower_tween.kill()
+	var clip: StringName = &"lower" if lowered else &"raise"
+	if is_instance_valid(weapon_ap) and weapon_ap.has_animation(clip):
+		_play_viewmodel_anim(clip, true)
+		if not lowered:
+			await weapon_ap.animation_finished
+			if not _weapon_lowered and is_instance_valid(self) and StringName(weapon_ap.current_animation) == &"raise":
+				_play_viewmodel_anim(&"idle")
 		return
-	reloading = true
+	if weapon_node == null or not is_instance_valid(weapon_node):
+		return
+	_lower_tween = create_tween()
+	_lower_tween.tween_property(weapon_node, "position:y", -0.35 if lowered else 0.0, 0.25)
 
 
-	playback.start("pistol_reload")
-	weapon_ap.play("reload")
+func _play_viewmodel_anim(anim_name: StringName, restart: bool = false) -> void:
 
-	await player.animation_tree.animation_finished
-	reloading = false
-	playback.travel("pistol_idle")
-	weapon_ap.play("idle")
-	gun.curr_bullets += ammo_source.take_ammo(gun.ammo_type, missing)
+	if viewmodel_gun != null:
+		viewmodel_gun.play_animation(anim_name, restart)
+		return
+	if not is_instance_valid(weapon_ap):
+		return
+	if not weapon_ap.has_animation(anim_name):
+		return
+	if not restart and weapon_ap.is_playing() and StringName(weapon_ap.current_animation) == anim_name:
+		return
 
-func _on_player_grabbed_object(world_obj: PickableItem) -> void:
-	if player.animation_tree:
-		player.animation_tree["parameters/grab/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE
+
+	weapon_ap.play(String(anim_name))
+
+
+func is_viewmodel_anim_playing(anim_name: StringName) -> bool:
+	if viewmodel_gun != null:
+		if viewmodel_gun.sm_playback == null:
+			return false
+		return viewmodel_gun.sm_playback.is_playing() and viewmodel_gun.sm_playback.get_current_node() == anim_name
+	if not is_instance_valid(weapon_ap):
+		return false
+	return weapon_ap.is_playing() and StringName(weapon_ap.current_animation) == anim_name
+
+
+func is_viewmodel_swing_active() -> bool:
+	return is_viewmodel_anim_playing(&"swing1") or is_viewmodel_anim_playing(&"swing2")
+
+
+func play_grab_animation() -> void:
+	var tree: Variant = player.animation_tree
+	if tree != null:
+		tree["parameters/grab/request"] = AnimationNodeOneShot.ONE_SHOT_REQUEST_FIRE

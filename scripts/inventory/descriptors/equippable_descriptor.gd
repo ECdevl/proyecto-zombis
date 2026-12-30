@@ -1,7 +1,5 @@
 @abstract
-class_name EquippableDescriptor extends ItemDescriptor
-## Base de todo lo que se sostiene en las manos (armas de fuego y cuerpo a cuerpo).
-## Solo datos comunes. Lo propio de cada tipo vive en Weapon / Melee.
+class_name EquippableDescriptor extends HoldableDescriptor
 
 enum Handle { ONE, TWO }
 
@@ -10,15 +8,17 @@ enum Handle { ONE, TWO }
 @export var damage: float
 @export var fire_rate: float
 @export var weapon_range: float
-## Fuerza del empuje al golpear (la usa la reacción del zombi).
-@export var knockback: float
-
+@export var push_time: float = .3
+@export var knockback: float = 20.0
 
 func get_hands_required() -> int:
 	return 2 if weapon_handle == Handle.TWO else 1
 
+func can_reload() -> bool:
+	return false
 
-func get_actions() -> Array[String]:
-	var actions := super.get_actions()
-	actions.append("equipar")
-	return actions
+func get_reload_time(ap: AnimationPlayer) -> float:
+	return 0.0
+
+func create_projectile(_host: Node3D) -> Projectile:
+	return null

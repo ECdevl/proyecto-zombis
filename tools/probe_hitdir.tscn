@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://sjhcgras5wny"]
+
+[ext_resource type="Script" uid="uid://bck26g3vjet4h" path="res://tools/probe_hitdir.gd" id="1_ph"]
+
+[node name="ProbeHitdir" type="Node3D" unique_id=1849882220]
+script = ExtResource("1_ph")

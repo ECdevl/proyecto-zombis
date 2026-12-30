@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://dn3yktj2lnthl"]
+
+[ext_resource type="Script" uid="uid://citmli7k86pqj" path="res://tools/probe_neck_cam.gd" id="1_probe"]
+
+[node name="ProbeNeckCam" type="Node" unique_id=601156688]
+script = ExtResource("1_probe")

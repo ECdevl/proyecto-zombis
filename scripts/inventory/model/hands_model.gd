@@ -4,12 +4,10 @@ class_name HandsModel extends Resource
 ## Avisa con `changed`, y con `main_weapon_changed` cuando cambia el arma que se ve en pantalla.
 
 signal main_weapon_changed(weapon: EquippableDescriptor)  # null = sin arma
-
 enum Hand { LEFT, RIGHT }
 
 var _held: Dictionary[Hand, ItemInstance] = {}
 var _main_weapon: EquippableDescriptor
-
 
 func get_held(hand: Hand) -> ItemInstance:
 	return _held.get(hand)
@@ -60,7 +58,7 @@ func move(item: ItemInstance, hand: Hand) -> bool:
 
 ## Lo saca de la(s) mano(s) donde esté.
 func remove(item: ItemInstance) -> bool:
-	var removed := false
+	var removed: bool = false
 	for hand in _held.keys():
 		if _held[hand] == item:
 			_held.erase(hand)
@@ -72,17 +70,17 @@ func remove(item: ItemInstance) -> bool:
 
 func _notify() -> void:
 	emit_changed()
-	var weapon := _find_main_weapon()
+	var weapon: EquippableDescriptor = _find_main_weapon()
 	if weapon != _main_weapon:
 		_main_weapon = weapon
 		main_weapon_changed.emit(weapon)
 
-
 ## El arma "principal" es la de la mano derecha; si no hay, la de la izquierda.
 ## Cuenta cualquier EquippableDescriptor (arma de fuego o cuerpo a cuerpo).
+## La linterna hereda HoldableDescriptor, así que nunca se vuelve arma principal.
 func _find_main_weapon() -> EquippableDescriptor:
 	for hand in [Hand.RIGHT, Hand.LEFT]:
-		var item := get_held(hand)
+		var item: ItemInstance = get_held(hand)
 		if item and item.descriptor is EquippableDescriptor:
 			return item.descriptor as EquippableDescriptor
 	return null

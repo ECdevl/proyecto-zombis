@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://ctl11jyxqkyul"]
+
+[ext_resource type="PackedScene" uid="uid://f7denbd6sp3b" path="res://scenes/components/gun_viewmodel.tscn" id="1_wysih"]
+[ext_resource type="PackedScene" uid="uid://d013ev2fybsf8" path="res://assets/models/weapons/firearm/viewmodels/assault_rifles/vm_M4.glb" id="2_qupkd"]
+
+[node name="GunViewmodel" unique_id=1364300834 instance=ExtResource("1_wysih")]
+can_one_hand = false
+
+[node name="AnimationTree" parent="." index="1" unique_id=861349362]
+active = false
+root_node = NodePath("%AnimationTree/../vm_M4")
+anim_player = NodePath("../vm_M4/AnimationPlayer")
+
+[node name="vm_M4" parent="." index="2" unique_id=324266514 instance=ExtResource("2_qupkd")]
+
+[node name="Skeleton3D" parent="vm_M4/rig" parent_id_path=PackedInt32Array(324266514, 1892553989) index="0" unique_id=571703979]
+bones/0/position = Vector3(-0.15897936, -0.1867542, 0.49256393)
+bones/0/rotation = Quaternion(0.14606497, 0.23178487, 0.76650333, 0.580873)
+bones/1/position = Vector3(-0.16320604, -0.23591834, 0.21082118)
+bones/1/rotation = Quaternion(-0.10611643, 0.7439425, 0.65939575, 0.02204816)
+bones/2/position = Vector3(0.25678524, -0.36299136, -0.31902158)
+bones/2/rotation = Quaternion(0.4226838, 0.027051453, 0.90356886, -0.06457511)
+bones/7/position = Vector3(-0.15428628, -0.15647501, 0.36039662)
+bones/7/rotation = Quaternion(0.02539662, -1.7257214e-06, 2.9636697e-06, 0.9996775)
+bones/8/position = Vector3(-3.069887e-07, 0.070809565, 0.16355108)
+bones/9/rotation = Quaternion(-8.719553e-07, -0.4637356, 0.88597363, -3.6670045e-07)
+bones/11/position = Vector3(0.20538534, -0.22811197, 0.00401555)
+bones/11/rotation = Quaternion(0.18881136, 0.46376687, 0.64462787, 0.5776898)
+bones/12/rotation = Quaternion(-0.0015979607, 0.99407524, 0.011650219, -0.108056374)
+bones/13/rotation = Quaternion(0.06596836, 0.94756234, 0.2504063, 0.18727137)
+bones/15/rotation = Quaternion(0.28057906, -0.19166207, 0.29131156, 0.8942476)
+bones/16/rotation = Quaternion(0.003848345, -0.11789189, 0.27588624, 0.9539254)
+bones/17/rotation = Quaternion(-9.983835e-08, 5.165294e-08, 2.384789e-07, 1)
+bones/18/rotation = Quaternion(0.100265555, 0.8090539, 0.5603892, -0.14609092)
+bones/19/rotation = Quaternion(-0.020971013, 0.0050459295, -0.11376607, 0.9932734)
+bones/20/rotation = Quaternion(0.25981924, -0.015321748, 0.06266965, 0.9634997)
+bones/21/position = Vector3(-0.27658573, -0.32518616, -0.23471221)
+bones/21/rotation = Quaternion(0.061217546, 0.43181416, 0.81562513, -0.3801903)
+bones/22/rotation = Quaternion(0.24617359, 0.7375625, 0.58719695, 0.22494444)
+bones/23/rotation = Quaternion(-0.0418058, 0.96048826, 0.2696778, 0.05466848)
+bones/24/rotation = Quaternion(-0.14270571, 0.96724945, 0.20108518, -0.06023601)
+bones/25/rotation = Quaternion(0.42993417, 0.2655531, -0.61822313, 0.60202855)
+bones/26/rotation = Quaternion(0.0656115, 0.18224698, -0.6275596, 0.754089)
+bones/27/rotation = Quaternion(0.30180433, -0.09063659, -0.032445464, 0.948497)
+bones/30/rotation = Quaternion(0.5843305, 0.07529842, -0.001650651, 0.8080133)
+
+[editable path="vm_M4"]

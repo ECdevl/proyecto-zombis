@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://fd3vab146xun"]
+
+[ext_resource type="PackedScene" uid="uid://f7denbd6sp3b" path="res://scenes/components/gun_viewmodel.tscn" id="1_d4t16"]
+[ext_resource type="PackedScene" uid="uid://dm2n7ua2yp5t" path="res://assets/models/weapons/firearm/viewmodels/pistols/desert_eagle.glb" id="2_kuxjk"]
+
+[node name="GunViewmodel" unique_id=1364300834 instance=ExtResource("1_d4t16")]
+
+[node name="AnimationTree" parent="." index="1" unique_id=861349362]
+root_node = NodePath("%AnimationTree/../desert_eagle")
+anim_player = NodePath("../desert_eagle/AnimationPlayer")
+
+[node name="desert_eagle" parent="." index="2" unique_id=1195382806 instance=ExtResource("2_kuxjk")]
+
+[node name="Skeleton3D" parent="desert_eagle/rig" parent_id_path=PackedInt32Array(1195382806, 2103658585) index="0" unique_id=1509978706]
+bones/0/position = Vector3(0.1593414, -0.23492149, -0.29978994)
+bones/0/rotation = Quaternion(0.6590246, 0.031235538, -0.16580474, -0.7329528)
+bones/1/position = Vector3(0.23888457, -0.21529284, -0.346679)
+bones/1/rotation = Quaternion(0.6593958, 0.022048056, 0.10611636, -0.7439425)
+bones/2/position = Vector3(-0.25678524, -0.36299133, 0.31902158)
+bones/2/rotation = Quaternion(0.90356886, -0.06457509, -0.42268378, -0.027051456)
+bones/3/rotation = Quaternion(0.9035689, 0.0645751, 0.42268375, -0.02705145)
+bones/6/position = Vector3(-0.13513663, -0.26141626, -0.36279026)
+bones/6/rotation = Quaternion(-7.078049e-08, 1, 1.0365636e-06, 3.888355e-08)
+bones/6/scale = Vector3(1.2000012, 1.1999999, 1.200001)
+bones/7/position = Vector3(-0.2841981, 0.05629002, -0.03472215)
+bones/8/position = Vector3(-1.9832603e-08, -0.045055002, -0.013190344)
+bones/8/rotation = Quaternion(-0.11358519, -8.184009e-08, 1.7844457e-08, 0.9935283)
+bones/9/position = Vector3(-1.510359e-08, 0.081232436, -0.073907964)
+bones/10/rotation = Quaternion(0.9922561, 0.0017281851, 0.0045822305, -0.12411241)
+bones/12/rotation = Quaternion(0.79894733, 0.40159556, 0.14582627, -0.42324817)
+bones/13/rotation = Quaternion(-0.058253422, 0.9737897, 0.11086408, -0.1898669)
+bones/14/rotation = Quaternion(0.4236818, 0.87962747, -0.200355, 0.08128508)
+bones/16/rotation = Quaternion(0.36898983, 0.07771501, 0.18633948, 0.9072401)
+bones/17/rotation = Quaternion(0.10178503, 0.1046446, 0.09832965, 0.9843884)
+bones/18/rotation = Quaternion(-7.586542e-08, -2.306206e-08, 1.07077156e-07, 1)
+bones/19/rotation = Quaternion(0.20150802, 0.9061056, 0.34664628, -0.13492069)
+bones/22/rotation = Quaternion(0.9555405, 0.09969066, -0.037316978, -0.2749756)
+bones/23/rotation = Quaternion(0.050260063, 0.76030505, 0.6457732, 0.04885923)
+bones/24/rotation = Quaternion(-0.11813605, 0.9589848, 0.15425652, -0.2063908)
+bones/25/rotation = Quaternion(-0.14270571, 0.96724945, 0.2010852, -0.060236014)
+bones/26/rotation = Quaternion(0.29962552, 0.10248192, -0.44563633, 0.8373353)
+bones/27/rotation = Quaternion(0.038988303, 1.5886617e-06, -0.42215195, 0.9056864)
+bones/28/rotation = Quaternion(0.060731113, 2.7185306e-06, -0.6575725, 0.7509395)
+bones/29/rotation = Quaternion(-0.57659566, 0.47961092, 0.5043888, 0.4279052)
+bones/30/rotation = Quaternion(0.5736027, -0.00025577281, 0.06928127, 0.8161985)
+
+[node name="BoneAttachment3D" type="BoneAttachment3D" parent="desert_eagle/rig/Skeleton3D" index="6" unique_id=1426017057]
+bone_name = "hand_left"
+bone_idx = 14
+
+[editable path="desert_eagle"]

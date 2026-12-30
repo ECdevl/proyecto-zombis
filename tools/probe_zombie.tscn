@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://bb41d1vcekqq7"]
+
+[ext_resource type="Script" uid="uid://ca5jk2shqdclt" path="res://tools/probe_zombie.gd" id="1_pz"]
+
+[node name="ProbeZombie" type="Node3D" unique_id=219407920]
+script = ExtResource("1_pz")

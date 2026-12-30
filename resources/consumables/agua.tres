@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ConsumableItemDescriptor" format=4 uid="uid://daw3newp1nym0"]
 
 [ext_resource type="Script" uid="uid://ckug2mvo6c67u" path="res://scripts/inventory/descriptors/consumable_item_descriptor.gd" id="3_ysfui"]
+[ext_resource type="PackedScene" uid="uid://vmagua0001" path="res://scenes/viewmodels/vm_agua.tscn" id="4_agua"]
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_8tchm"]
 _surfaces = [{
@@ -57,4 +58,7 @@ effect_duration = 5.0
 consume_type = 1
 item_name = "agua"
 item_mesh = SubResource("PackedScene_m2217")
+viewmodel_scene = ExtResource("4_agua")
+draw_animation = &"draw"
+drink_animation = &"consume_drink"
 metadata/_custom_type_script = "uid://ckug2mvo6c67u"

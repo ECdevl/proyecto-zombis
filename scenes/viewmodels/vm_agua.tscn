@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://vmagua0001"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_hand"]
+radius = 0.035
+height = 0.12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_body"]
+top_radius = 0.03
+bottom_radius = 0.035
+height = 0.18
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cap"]
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.025
+
+[sub_resource type="Animation" id="Animation_draw"]
+length = 0.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Mano:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.16, -0.45, -0.42), Vector3(0.16, -0.18, -0.42)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Mano:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(-0.5, 0.2, 0), Vector3(0, 0.2, 0)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Mano/Botella/tapa:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.5),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [true, true]
+}
+
+[sub_resource type="Animation" id="Animation_consume_drink"]
+length = 5.0
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Mano/Botella/tapa:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.6, 4.4, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.105, 0), Vector3(0.09, 0.14, -0.03), Vector3(0.09, 0.14, -0.03), Vector3(0, 0.105, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Mano/Botella/tapa:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8, 4.6, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [true, false, true, true]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Mano:rotation")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 1, 4, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0.2, 0), Vector3(0.85, 0.2, 0), Vector3(0.85, 0.2, 0), Vector3(0, 0.2, 0)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Mano:position")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 1, 4, 5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0.16, -0.18, -0.42), Vector3(0.06, -0.03, -0.34), Vector3(0.06, -0.03, -0.34), Vector3(0.16, -0.18, -0.42)]
+}
+
+[sub_resource type="Animation" id="Animation_holster"]
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Mano:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Vector3(0.16, -0.18, -0.42), Vector3(0.16, -0.45, -0.42)]
+}
+
+[node name="VMAgua" type="Node3D"]
+
+[node name="Mano" type="Node3D" parent="."]
+
+[node name="Palma" type="MeshInstance3D" parent="Mano"]
+mesh = SubResource("CapsuleMesh_hand")
+
+[node name="Botella" type="Node3D" parent="Mano"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, -0.02)
+
+[node name="Cuerpo" type="MeshInstance3D" parent="Mano/Botella"]
+mesh = SubResource("CylinderMesh_body")
+
+[node name="tapa" type="Node3D" parent="Mano/Botella"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.105, 0)
+
+[node name="TapaMesh" type="MeshInstance3D" parent="Mano/Botella/tapa"]
+mesh = SubResource("CylinderMesh_cap")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+anims/draw = SubResource("Animation_draw")
+anims/consume_drink = SubResource("Animation_consume_drink")
+anims/consume_eat = SubResource("Animation_consume_drink")
+anims/holster = SubResource("Animation_holster")

@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://di11bh4fecgy5"]
+
+[ext_resource type="Script" uid="uid://0wpf5ys82vku" path="res://tools/probe_escopeta.gd" id="1_probe"]
+
+[node name="ProbeEscopeta" type="Node3D" unique_id=1152973641]
+script = ExtResource("1_probe")

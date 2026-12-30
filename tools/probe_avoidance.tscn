@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://evqkvdcjo7e4"]
+
+[ext_resource type="Script" uid="uid://ce5pxe1o478q1" path="res://tools/probe_avoidance.gd" id="1_pa"]
+
+[node name="ProbeAvoidance" type="Node3D" unique_id=1270979710]
+script = ExtResource("1_pa")

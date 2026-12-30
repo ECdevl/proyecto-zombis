@@ -3,20 +3,29 @@
 [ext_resource type="Script" uid="uid://cg2alhn207kxn" path="res://scripts/inventory/descriptors/item_descriptor.gd" id="1_0l6i6"]
 [ext_resource type="PackedScene" uid="uid://cqmgufy1mebah" path="res://assets/models/weapons/firearm/glock_17.obj" id="2_0l6i6"]
 [ext_resource type="Script" uid="uid://dbklk7rcbx4yy" path="res://scripts/inventory/descriptors/weapon.gd" id="2_rpb6p"]
-[ext_resource type="PackedScene" uid="uid://d1bts76g8d5if" path="res://assets/models/weapons/firearm/viewmodels/pistols/glock.gltf" id="4_0l6i6"]
+[ext_resource type="AudioStream" uid="uid://1l5oje1ucrcv" path="res://resources/new_audio_stream_randomizer.tres" id="3_jkow2"]
+[ext_resource type="AudioStream" uid="uid://b0w1tbcqpftu0" path="res://assets/sounds/swing.mp3" id="5_vlwra"]
+[ext_resource type="AudioStream" uid="uid://da3fxb5o7xcqd" path="res://assets/sounds/pistol_reload_sfx.ogg" id="6_jkow2"]
+[ext_resource type="AudioStream" uid="uid://desbtdb3ovats" path="res://resources/run.tres" id="6_uwamk"]
+[ext_resource type="AudioStream" uid="uid://nc6yqdbpgl8e" path="res://assets/sounds/pistol_shoot.wav" id="8_8uhmf"]
+[ext_resource type="PackedScene" uid="uid://bypcf76oxvk1a" path="res://scenes/weapons/firearm/glock.tscn" id="9_1kaip"]
 
 [resource]
 script = ExtResource("2_rpb6p")
 ammo_type = 1
 weapon_type = 1
-fire_rate = 0.133
-damage = 9.0
 reload_time = 2.0
-weapon_range = 300.0
 curr_bullets = 17
 max_bullets = 100
 mag_size = 17
-viewmodel_model = ExtResource("4_0l6i6")
+recoil_kick = Vector2(3, 0)
+shoot_sound = ExtResource("8_8uhmf")
+reload_sound = ExtResource("6_jkow2")
+viewmodel_model = ExtResource("9_1kaip")
+damage = 9.0
+fire_rate = 0.133
+weapon_range = 300.0
+knockback = 60.0
 item_name = "Glock-17"
 weight = 2.0
 dimensions = Vector2i(2, 2)

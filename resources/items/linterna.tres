@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="FlashlightDescriptor" format=3 uid="uid://c8linterna001"]
+
+[ext_resource type="Script" uid="uid://b6ashb22rp4r6" path="res://scripts/inventory/descriptors/flashlight_descriptor.gd" id="1_desc"]
+[ext_resource type="PackedScene" uid="uid://brg38d48dikid" path="res://scenes/flashlight.tscn" id="2_3006d"]
+[ext_resource type="Texture2D" uid="uid://dscgoskq0ykr7" path="res://assets/sprites/icons/bate_icon.res" id="2_bqrb6"]
+[ext_resource type="PackedScene" uid="uid://dobjhwpetn6b1" path="res://scenes/viewmodels/vm_flashlight.tscn" id="3_vm"]
+
+[resource]
+script = ExtResource("1_desc")
+caster_mask = 255
+battery_drain = 0.0
+is_light_on = true
+viewmodel_scene = ExtResource("3_vm")
+item_name = "Linterna"
+icon = ExtResource("2_bqrb6")
+weight = 0.3
+dimensions = Vector2i(2, 1)
+item_mesh = ExtResource("2_3006d")

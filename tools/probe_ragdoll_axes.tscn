@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cmtje4wdu185l"]
+
+[ext_resource type="Script" uid="uid://dpkkdwtkni0g0" path="res://tools/probe_ragdoll_axes.gd" id="1_pra"]
+
+[node name="ProbeRagdollAxes" type="Node3D" unique_id=252001383]
+script = ExtResource("1_pra")

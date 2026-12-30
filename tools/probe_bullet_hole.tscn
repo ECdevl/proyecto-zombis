@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cx5dj7c4mnoif"]
+
+[ext_resource type="Script" uid="uid://qefh1rx4uayx" path="res://tools/probe_bullet_hole.gd" id="1_ph"]
+
+[node name="ProbeBulletHole" type="Node3D" unique_id=1173594373]
+script = ExtResource("1_ph")
